@@ -43,9 +43,9 @@ autoescape = select_autoescape(["html", "xml"]) # → .html 自动转义
 | `Depth` | int | 0 = 系统根，子体+1（用于缩进/配色） |
 | `Sections` | list | 0..n 个小节，见下 |
 
-根节点质心、`DwarfMoon`不进入列表（[SystemLoader.py:1139](InfoGen_Data/Modules/SystemLoader.py#L1139-L1152)）。
+根节点质心、`DwarfMoon`不进入列表。
 
-`Sections` 元素只有两种形态（用 `sec.Fields is defined` 区分）：
+`Sections`元素只有两种形态（用`sec.Fields is defined`区分）：
 
 ```jinja
 { "Title": "...", "Fields":  {字段名: 值} }                      # 单行表（DataFrame 只有 1 行）
@@ -126,4 +126,23 @@ autoescape = select_autoescape(["html", "xml"]) # → .html 自动转义
 {% else %}<p>暂无小行星/彗星数据</p>{% endif %}
 </body>
 </html>
+```
+
+## AI提示词
+
+如果你觉得设计模板太过于复杂，可以把这项工作交给AI，以下是一个示例提示词：
+
+```text
+根据用户上传的设计风格说明和./InfoGen_Data/Modules/SystemLoader.py:Jinja2Generator类，设计一套Jinja2模板，并写入./InfoGen_Data/StreamingAssets/Templates/<模板名>中。
+
+模板使用语言：<目标语言>
+
+要求：
+0. 只能查看或修改给定的文件，不能查看或修改别的地方和运行其他指令
+1. 要有侧边栏导航，行星系统分层次在侧边栏展示并可折叠，配备搜索框，点击物体可定位到正文的相应位置
+2. 正文每个物体信息中的子物体列表要求可折叠
+3. 大气成分和海洋成分以图表的形式呈现
+4. 小行星列表配备搜索框
+5. ...
+...
 ```
