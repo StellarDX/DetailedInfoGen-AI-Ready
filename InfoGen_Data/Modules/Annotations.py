@@ -23,7 +23,7 @@ def ParseAnnotations(Input:list):
     UpdateList = {"key_prefix": [], "key_name": [], "value": []}
     DeleteList = {"key_prefix": [], "key_name": []}
     for i in Input:
-        Prefix, Key, Value = None, None, None
+        Prefix, Key, Value = "", None, None
         if '=' not in i and i[-1] == '-':
             Key = i[:-1]
             if '/' in Key:
@@ -217,6 +217,29 @@ def DeleteAnnotations(Namespace:str, ResourceType:str, ID:str, DeleteList:DataFr
     Connection.commit()
 
     Connection.close()
+
+def QueryAnnotations(Namespace:str, ResourceType:str, ID):
+    Cols = [Column(i, j) for i, j in [
+        ["rsrc_type",              String(16)],
+        ["rsrc_id",                String(256)],
+        ["key_prefix",             String(253)],
+        ["key_name",               String(63)],
+        ["value",                  Text]
+    ]]
+    Tbl = Table("ig_annotation", MetaData(), *Cols)
+
+    Query = str((select(Tbl.c.rsrc_id, Tbl.c.key_prefix, Tbl.c.key_name, Tbl.c.value)
+        .where(Tbl.c.rsrc_type == ResourceType)
+        .where(Tbl.c.rsrc_id.in_(ID))
+    ).compile(dialect = CurrentSQLVariation(), compile_kwargs = {"literal_binds": True}))
+
+    Connection = ADBCClient()
+    Result = ReadSQLToDataFrame(Query, Connection)
+    Connection.close()
+
+    Result["key"] = Result.apply(lambda row: f"{row["key_prefix"]}/{row["key_name"]}" if row["key_prefix"] != "" else row["key_name"], axis = 1)
+    Result = Result.groupby("rsrc_id")[["key", "value"]].apply(lambda x: x.to_dict('records')).to_dict()
+    return {i: {k['key']: k['value'] for k in j} for i, j in Result.items()}
 
 def Register(RCParser):
     AnnotateParser = RCParser.add_parser("annotate", help = "管理注解", formatter_class = InfoGenHelpFormatter)

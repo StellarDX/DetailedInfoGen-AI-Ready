@@ -53,6 +53,10 @@ from InfoGen_Data.Modules.ResourceManager import CreateResource
 from InfoGen_Data.Modules.ResourceManager import DeleteRegister as ResourceManagerDRegister
 from InfoGen_Data.Modules.ResourceManager import DeleteResource
 
+from InfoGen_Data.Modules.Annotations import Register as AnnotationsRegister
+from InfoGen_Data.Modules.Annotations import Annotate as AnnotationsEntry
+from InfoGen_Data.Modules.Annotations import QueryAnnotations
+
 from InfoGen_Data.Modules.SQLQuery import GetRegister as GetterRegister, DescribeRegister as DescribeRegister
 from InfoGen_Data.Modules.SQLQuery import Get, Describe
 
@@ -64,6 +68,3 @@ from InfoGen_Data.Modules.LangGraph import Generate
 
 from InfoGen_Data.Modules.Services import Register as ServicesRegister
 from InfoGen_Data.Modules.Services import StartService
-
-from InfoGen_Data.Modules.Annotations import Register as AnnotationsRegister
-from InfoGen_Data.Modules.Annotations import Annotate as AnnotationsEntry

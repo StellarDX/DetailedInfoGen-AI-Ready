@@ -1,6 +1,7 @@
 from InfoGen_Data import InfoGenHelpFormatter
 from InfoGen_Data import ADBCClient, CurrentSQLVariation, ReadSQLToDataFrame
 from InfoGen_Data import CheckNamespace
+from InfoGen_Data import QueryAnnotations
 
 lazy import yaml, json
 
@@ -12,6 +13,7 @@ lazy from pandas import notna
 lazy from pandas.api.types import is_dict_like
 lazy from tabulate import tabulate
 lazy from numpy import nan
+from itertools import chain
 
 _NamespaceBuffer = ""
 
@@ -28,6 +30,11 @@ def _PreCheck(Namespace, SystemName):
         if Namespace == None:
             raise ValueError("必须指定一个命名空间")
         CheckNamespace(Namespace)
+
+def _Dict_Insert(Source:dict, Pos, Key, Value):
+    Items = list(Source.items())
+    Idx = Items.index((Pos, Source[Pos])) + 1
+    return dict(chain(Items[:Idx], [(Key, Value)], Items[Idx:]))
 
 def _QuerySystem_Unchecked(Namespace, SystemName):
     Cols = [Column(i, j) for i, j in [
@@ -68,38 +75,60 @@ def _QuerySystem_Unchecked(Namespace, SystemName):
     Connection = ADBCClient()
     Result = ReadSQLToDataFrame(Statement, Connection)
     Connection.close()
+
+    Result["create_date"] = Result["create_date"].dt.to_pydatetime().apply(lambda x: x.isoformat())
+    Result["modified_date"] = Result["modified_date"].dt.to_pydatetime().apply(lambda x: x.isoformat())
+
+    Tags = QueryAnnotations(Namespace, "system", Result["system_id"])
+    Result = Result.to_dict(orient = 'records')
+    Result = [_Dict_Insert(i, "main_id", "annotations", Tags[i["system_id"]]) 
+        if i["system_id"] in Tags.keys() else i for i in Result]
+
     return Result
 
 def _QuerySystem(Namespace, SystemName, OutFmt):
     _PreCheck(Namespace, SystemName)
 
-    SystemDataFrame = _QuerySystem_Unchecked(Namespace, SystemName)
+    SystemDict = _QuerySystem_Unchecked(Namespace, SystemName)
 
-    if len(SystemDataFrame) == 0:
+    if len(SystemDict) == 0:
         return "没找到任何资源"
 
     match OutFmt:
         case "json":
-            return SystemDataFrame.to_json(
-                orient = 'records',
-                indent = 4,
-                date_format = "iso"
+            return json.dumps(SystemDict,
+                ensure_ascii = False,
+                indent = 4
             )
         case "yaml":
-            return yaml.dump(SystemDataFrame.to_dict(orient = 'records'),
+            return yaml.dump(SystemDict,
                 allow_unicode = True, 
                 sort_keys = False, 
                 default_flow_style = False, 
                 indent = 2,
             )
         case "wide":
-            return str(tabulate(SystemDataFrame[["namespace", "main_id", "spectral_types", "create_date", "system_id", "source_file"]], 
+            return str(tabulate([{
+                    "namespace": i["namespace"], 
+                    "main_id": i["main_id"], 
+                    "spectral_types": i["spectral_types"], 
+                    "create_date": i["create_date"], 
+                    "system_id": i["system_id"], 
+                    "source_file": i["source_file"]} 
+                    for i in SystemDict
+                ], 
                 headers = "keys", 
                 tablefmt = "plain", 
                 showindex = False
             ))
         case _:
-            return str(tabulate(SystemDataFrame[["namespace", "main_id", "spectral_types", "create_date"]], 
+            return str(tabulate([{
+                    "namespace": i["namespace"], 
+                    "main_id": i["main_id"], 
+                    "spectral_types": i["spectral_types"], 
+                    "create_date": i["create_date"]} 
+                    for i in SystemDict
+                ], 
                 headers = "keys", 
                 tablefmt = "plain", 
                 showindex = False
@@ -291,8 +320,7 @@ def _QueryObject_Unchecked(Namespace, ObjectName, Info = []):
             ["kerr_charge",                  Double],
             ["comet_total_magn",             Double],
             ["comet_total_magn_slope",       Double],
-            ["esi",                          Double],
-            ["extra",                        Text]
+            ["esi",                          Double]
         ]]
         PhysTbl = Table("ig_physical", MetaData(), *PhysCols)
         PhysLabels = ["abs_magn_bol", "mean_radius", "dimension_x", "dimension_y", "dimension_z",
@@ -300,7 +328,7 @@ def _QueryObject_Unchecked(Namespace, ObjectName, Info = []):
             "surface_area", "volume", "mass", "mean_density", "age", "surface_gravity", "moment_of_inertia_factor",
             "escape_velocity", "synodic_rotation_period", "sidereal_rotation_period", "equatorial_rotation_velocity",
             "axial_tilt", "albedo_bond", "albedo_geometric", "luminosity", "temperature", "radiant_flux",
-            "kerr_spin", "kerr_charge", "comet_total_magn", "comet_total_magn_slope", "esi", "extra"]
+            "kerr_spin", "kerr_charge", "comet_total_magn", "comet_total_magn_slope", "esi"]
         PhysList = [
             PhysTbl.c.abs_magn_bol, PhysTbl.c.mean_radius, 
             PhysTbl.c.dimension_x, PhysTbl.c.dimension_y, PhysTbl.c.dimension_z,
@@ -312,7 +340,7 @@ def _QueryObject_Unchecked(Namespace, ObjectName, Info = []):
             PhysTbl.c.axial_tilt, PhysTbl.c.albedo_bond, PhysTbl.c.albedo_geometric, 
             PhysTbl.c.luminosity, PhysTbl.c.temperature, PhysTbl.c.radiant_flux,
             PhysTbl.c.kerr_spin, PhysTbl.c.kerr_charge, PhysTbl.c.comet_total_magn, PhysTbl.c.comet_total_magn_slope,
-            PhysTbl.c.esi, PhysTbl.c.extra
+            PhysTbl.c.esi
         ]
         SelectList += PhysList
         JoinQuery = JoinQuery.outerjoin(PhysTbl, PhysTbl.c.object_id == Tbl.c.object_id)
@@ -390,6 +418,9 @@ def _QueryObject_Unchecked(Namespace, ObjectName, Info = []):
     # 主表生成以后处理一对多查询
 
     ObjList = MainFrame["object_id"].to_list()
+
+    Tags = QueryAnnotations(Namespace, "object", ObjList)
+
     IdentQuery = str((select(IdentTbl).where(IdentTbl.c.object_id.in_(ObjList)))
         .compile(dialect = CurrentSQLVariation(), compile_kwargs = {"literal_binds": True}))
     IdentFrame = ReadSQLToDataFrame(IdentQuery, Connection)
@@ -461,6 +492,9 @@ def _QueryObject_Unchecked(Namespace, ObjectName, Info = []):
         SubDict = SubFrame.groupby("object_id")[["subsystem_name", "subsystem_otype", "subsystem_class"]].apply(lambda x: x.to_dict('records')).to_dict()
 
     Result = MainFrame[BasicLabels].to_dict(orient = 'records')
+
+    Result = [_Dict_Insert(i, "ident", "annotations", Tags[i["object_id"]]) 
+        if i["object_id"] in Tags.keys() else i for i in Result]
 
     for i in Result:
         if i["object_id"] in IdentDict.keys():
