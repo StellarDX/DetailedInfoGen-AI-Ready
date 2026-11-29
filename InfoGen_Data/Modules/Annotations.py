@@ -19,6 +19,9 @@ def CheckKey(Prefix, Key):
     if not(len(Key) <= 63 and KeyPattern.fullmatch(Key)):
         raise ValueError(f"无效的注解键\"{Key}\"\n名称段必须在 63 个字符以内，以字母数字字符（[a-z0-9A-Z]）开头和结尾， 并允许使用破折号（-），下划线（_），点（.）和字母数字。")
 
+def CreateAnnotationTable(Prefixes = [], Keys = [], Values = []):
+    return DataFrame({"key_prefix": Prefixes, "key_name": Keys, "value": Values})
+
 def ParseAnnotations(Input:list):
     UpdateList = {"key_prefix": [], "key_name": [], "value": []}
     DeleteList = {"key_prefix": [], "key_name": []}

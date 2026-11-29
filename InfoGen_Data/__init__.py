@@ -45,6 +45,10 @@ def CheckNamespace(Namespace):
     else:
         raise ValueError("命名空间只能以只能包含小写字母（a-z）、数字（0-9）以及连字符/中划线（-），必须以字母或数字开头和结尾，不能以连字符（-）开头或结尾，且最大长度不能超过63个字符。")
 
+from InfoGen_Data.Modules.Annotations import Register as AnnotationsRegister
+from InfoGen_Data.Modules.Annotations import Annotate as AnnotationsEntry
+from InfoGen_Data.Modules.Annotations import CreateAnnotationTable, AddAnnotations, QueryAnnotations
+
 from InfoGen_Data.Modules.SystemLoader import LoadObjectsFromSC
 from InfoGen_Data.Modules.SystemLoader import Register as SystemLoaderRegister
     
@@ -52,10 +56,6 @@ from InfoGen_Data.Modules.ResourceManager import CreateRegister as ResourceManag
 from InfoGen_Data.Modules.ResourceManager import CreateResource
 from InfoGen_Data.Modules.ResourceManager import DeleteRegister as ResourceManagerDRegister
 from InfoGen_Data.Modules.ResourceManager import DeleteResource
-
-from InfoGen_Data.Modules.Annotations import Register as AnnotationsRegister
-from InfoGen_Data.Modules.Annotations import Annotate as AnnotationsEntry
-from InfoGen_Data.Modules.Annotations import QueryAnnotations
 
 from InfoGen_Data.Modules.SQLQuery import GetRegister as GetterRegister, DescribeRegister as DescribeRegister
 from InfoGen_Data.Modules.SQLQuery import Get, Describe

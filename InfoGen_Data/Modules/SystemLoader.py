@@ -7,12 +7,13 @@ from InfoGen_Data import UserConfirm
 from InfoGen_Data import CurrentSQLVariation
 from InfoGen_Data import ArgToDict
 from InfoGen_Data import CheckNamespace
+from InfoGen_Data import CreateAnnotationTable, AddAnnotations
 
 import argparse
 import re
 
 from abc import ABC, abstractmethod
-lazy from pandas import DataFrame, Timestamp, to_datetime, NA
+lazy from pandas import DataFrame, Timestamp, to_datetime, NA, concat
 from pathlib import Path
 lazy from jinja2 import Environment, FileSystemLoader, select_autoescape
 from uuid import uuid5, NAMESPACE_URL
@@ -62,6 +63,7 @@ class Uploader():
         self._BioBiomeDataFrame = None
         self._CompositionsDataFrame = None
         self._RingsDataFrame = None
+        self._TagList = {}
         self._RootID = self.StrToRootNamespace(self._Args.namespace)
         self._SysID = ""
         self._ObjectIDs = {}
@@ -322,6 +324,16 @@ class Uploader():
                     i["RockMaxSize"] if "RockMaxSize" in i.keys() else None,
                     i["ObjectCount"] if "ObjectCount" in i.keys() else 0 # DataFrame不能这样传入Int类型的None（会自动转成float），只能写0
                 ]
+
+        if "AccretionDisk" in CurrentObject:
+            AccretionDisk = CurrentObject["AccretionDisk"]
+            TagList = self._TagList[CurrentHash] if CurrentHash in self._TagList.keys() else CreateAnnotationTable()
+            NewTagList = CreateAnnotationTable(
+                ["AccretionDisk", "AccretionDisk", "AccretionDisk"],
+                ["Radius", "Thickness", "Temperature"],
+                [str(AccretionDisk["AccDiskRadius"]), str(AccretionDisk["AccDiskThickness"]), str(AccretionDisk["AccDiskTemperature"])]
+            )
+            self._TagList[CurrentHash] = concat([TagList, NewTagList], ignore_index = True)
         
         if "SubSystems" in CurrentObject:
             j = 0
@@ -583,6 +595,11 @@ class Uploader():
                 for i in InsertStatements:
                     Cursor.execute(i)
             Connection.commit()
+
+            # 上传完成后如果标签表不为空则继续打标签
+            for i, j in self._TagList.items():
+                AddAnnotations(self._Args.namespace, "object", i, j, True)
+
         Connection.close()
 
     def Run(self):

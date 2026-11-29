@@ -35,7 +35,7 @@ void ComputeStaticPos(const SystemType& System, OIDType Barycenter, const OrbitT
     }
 }
 
-void __DFS_Iterate(ReturnType* Result, const BasicTableType* BasicTable, const SystemType* System, const IdentTableType* Idt, const OrbitCharTableType* Obt, const PhysicalCharTableType* Phy, const AtmosphereTableType* Atm, const HydrosphereTableType* Hyd, const BiosphereTableType* Bio, const RingsTableType* Rng, const std::unordered_set<OIDType>* MinObj, OIDType CurrentID)
+void __DFS_Iterate(ReturnType* Result, const BasicTableType* BasicTable, const SystemType* System, const IdentTableType* Idt, const OrbitCharTableType* Obt, const PhysicalCharTableType* Phy, const AtmosphereTableType* Atm, const HydrosphereTableType* Hyd, const BiosphereTableType* Bio, const RingsTableType* Rng, const AccDiskTableType* Acc, const std::unordered_set<OIDType>* MinObj, OIDType CurrentID)
 {
     py::dict CurrentObject;
     CurrentObject["OType"] = BasicTable->at(CurrentID).first;
@@ -46,6 +46,7 @@ void __DFS_Iterate(ReturnType* Result, const BasicTableType* BasicTable, const S
     if (Hyd->contains(CurrentID)) {CurrentObject["Hydrosphere"] = Hyd->at(CurrentID);}
     if (Bio->contains(CurrentID)) {CurrentObject["Biosphere"] = Bio->at(CurrentID);}
     if (Rng->contains(CurrentID)) {CurrentObject["Rings"] = Rng->at(CurrentID)["Details"];}
+    if (Acc->contains(CurrentID)) {CurrentObject["AccretionDisk"] = Acc->at(CurrentID);}
 
     std::vector<OIDType> SubSystemsFinalSeq;
     if (!System->at(CurrentID).empty())
@@ -76,7 +77,7 @@ void __DFS_Iterate(ReturnType* Result, const BasicTableType* BasicTable, const S
     {
         for (auto i : SubSystemsFinalSeq)
         {
-            __DFS_Iterate(Result, BasicTable, System, Idt, Obt, Phy, Atm, Hyd, Bio, Rng, MinObj, i);
+            __DFS_Iterate(Result, BasicTable, System, Idt, Obt, Phy, Atm, Hyd, Bio, Rng, Acc, MinObj, i);
         }
     }
 }
@@ -91,7 +92,7 @@ void Composite1(ReturnType* Result)
     AtmosphereTableType AtmosphereTable = gbuffer_atmosphere();
     HydrosphereTableType HydrosphereTable = gbuffers_hydrosphere();
     BiosphereTableType BiosphereTable = gbuffers_biosphere();
-    RingsTableType RingsTable = gbuffers_rings();
+    auto [RingsTable, AccDiskTable] = gbuffers_rings();
 
     spdlog::info("生成物体列表...");
 
@@ -107,7 +108,7 @@ void Composite1(ReturnType* Result)
     auto MinorObjs = std::ranges::views::concat(MinorPlanetList, CometList);
     MinorObjectList.insert(MinorObjs.begin(), MinorObjs.end());
     ReturnType ObjectList;
-    __DFS_Iterate(&ObjectList, &BASIC, &SystemTable, &IDENT, &OrbitalCharacteristicsTable, &PhysicalCharacteristicsTable, &AtmosphereTable, &HydrosphereTable, &BiosphereTable, &RingsTable, &MinorObjectList, BarycenterID);
+    __DFS_Iterate(&ObjectList, &BASIC, &SystemTable, &IDENT, &OrbitalCharacteristicsTable, &PhysicalCharacteristicsTable, &AtmosphereTable, &HydrosphereTable, &BiosphereTable, &RingsTable, &AccDiskTable, &MinorObjectList, BarycenterID);
     (*Result)["Objects"] = ObjectList;
 
     spdlog::info("完成");

@@ -13,6 +13,13 @@
 
 namespace py = pybind11;
 
+struct AccDiskDetails // 很少会用到
+{
+    double AccDiskRadius;
+    double AccDiskThickness;
+    double AccDiskTemperature;
+};
+
 struct RingsDetails
 {
     SEString  Type; // "CircumPlanetaryDisc", "Halo", "SaturnELike", "JupiterTransparent", "NeptuneNarrow", "UranusSparse", "Colorful"
@@ -28,10 +35,12 @@ struct Rings
     std::vector<RingsDetails> Details;
 };
 
+using AccDiskPrevTableType = std::flat_map<OIDType, AccDiskDetails>;
 using RingsPrevTableType = std::flat_map<OIDType, Rings>;
 
 extern RingsPrevTableType RingsPrevTable;
+extern AccDiskPrevTableType AccDiskPrevTable;
 
-RingsTableType gbuffers_rings();
+std::pair<RingsTableType, AccDiskTableType> gbuffers_rings();
 
 #endif

@@ -15,6 +15,7 @@ using AtmosphereTableType   = std::flat_map<OIDType, py::dict>;
 using HydrosphereTableType  = std::flat_map<OIDType, py::dict>;
 using BiosphereTableType    = std::flat_map<OIDType, py::dict>;
 using RingsTableType        = std::flat_map<OIDType, py::dict>;
+using AccDiskTableType      = std::flat_map<OIDType, py::dict>;
 
 extern StaticPosTableType          StaticPosTable;
 

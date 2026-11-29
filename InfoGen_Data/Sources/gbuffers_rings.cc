@@ -10,6 +10,7 @@
 #include <pybind11/stl.h>
 
 RingsPrevTableType RingsPrevTable;
+AccDiskPrevTableType AccDiskPrevTable;
 
 static const auto SaturnOuterEdgeRatio = 1.05;
 static const auto UranusFreqThreshold     = 50;
@@ -150,13 +151,61 @@ void LoadRings(const BasicTableType& BasicTable, const SystemType& System, OIDTy
     if (HasValue) {Table->insert({CurrentID, Result});}
 }
 
-RingsTableType gbuffers_rings()
+void LoadAccDisk(const BasicTableType& BasicTable, const SystemType& System, OIDType CurrentID, AccDiskPrevTableType* Table)
+{
+    SETable RawData = BasicTable.at(CurrentID).second[1].As<SETable>();
+    if (!GetObjectS(RawData, "NoAccretionDisk", 0, false))
+    {
+        auto it = RawData.find("AccretionDisk");
+        bool HasTable = it != RawData.end();
+        SETable AccDiskData;
+        try {if (HasTable) {AccDiskData = it->second[0].As<SETable>();}}
+        catch (...) {HasTable = 0;}
+        if (HasTable)
+        {
+            AccDiskDetails Result;
+            Result.AccDiskRadius = GetObjectS<SEReal>(AccDiskData, "OuterRadiusKm", 0, std::numeric_limits<SEReal>::quiet_NaN()) * Km;
+            if (::isnan(Result.AccDiskRadius))
+            {
+                Result.AccDiskRadius = GetObjectS<SEReal>(AccDiskData, "OuterRadius", 0, std::numeric_limits<SEReal>::quiet_NaN()) * AU;
+            }
+            Result.AccDiskThickness = GetObjectS<SEReal>(AccDiskData, "OuterThicknessKm", 0, std::numeric_limits<SEReal>::quiet_NaN()) * Km;
+            if (::isnan(Result.AccDiskThickness))
+            {
+                Result.AccDiskThickness = GetObjectS<SEReal>(AccDiskData, "OuterThickness", 0, std::numeric_limits<SEReal>::quiet_NaN()) * AU;
+            }
+            Result.AccDiskTemperature = GetObjectS<SEReal>(AccDiskData, "Temperature", 0, std::numeric_limits<SEReal>::quiet_NaN());
+            if (::isnan(Result.AccDiskTemperature))
+            {
+                Result.AccDiskTemperature = GetObjectS<SEReal>(AccDiskData, "Teff", 0, std::numeric_limits<SEReal>::quiet_NaN()) * AU;
+            }
+            Table->insert({CurrentID, Result});
+        }
+    }
+}
+
+std::pair<RingsTableType, AccDiskTableType> gbuffers_rings()
 {
     spdlog::info("整理星环数据...");
+
+    for (auto i : StarList)
+    {
+        LoadAccDisk(BASIC, SystemTable, i, &AccDiskPrevTable);
+    }
 
     for (auto i : std::views::concat(PlanetList, DwarfPlanetList, SatelliteList))
     {
         LoadRings(BASIC, SystemTable, i, PhysicalTable, OrbitTable, &RingsPrevTable);
+    }
+
+    AccDiskTableType AResult;
+    for (auto [OID, Data] : AccDiskPrevTable)
+    {
+        RingsTableType::mapped_type Dst;
+        Dst["AccDiskRadius"] = Data.AccDiskRadius;
+        Dst["AccDiskThickness"] = Data.AccDiskThickness;
+        Dst["AccDiskTemperature"] = Data.AccDiskTemperature;
+        AResult.insert({OID, Dst});
     }
 
     RingsTableType Result;
@@ -182,5 +231,5 @@ RingsTableType gbuffers_rings()
     
     spdlog::info("完成");
 
-    return Result;
+    return std::pair{Result, AResult};
 }
