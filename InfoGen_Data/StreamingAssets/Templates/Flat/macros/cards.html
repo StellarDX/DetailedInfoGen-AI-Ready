@@ -1,0 +1,142 @@
+{% import "Flat/macros/icons.html" as ui %}
+{% import "Flat/macros/charts.html" as chart %}
+
+{# Renders a single value; dashes for missing data, plain text otherwise. #}
+{% macro cell(value) -%}
+{%- if value is none -%}<span class="dim">&mdash;</span>
+{%- elif value is number and value != value -%}<span class="dim">&mdash;</span>
+{%- elif value is string and (value|trim) == '' -%}<span class="dim">&mdash;</span>
+{%- else -%}{{ value }}
+{%- endif -%}
+{%- endmacro %}
+
+{# Resolves an object name to its in-page anchor, if that body is in the catalogue. #}
+{% macro anchor_for(name, anchors) -%}
+{%- if name is string and name in anchors -%}#object-{{ anchors[name] }}{%- endif -%}
+{%- endmacro %}
+
+{#
+  One body: header, then one panel per data section.
+  Anchors are index based, so the navigation tree can link to them reliably.
+#}
+{% macro object_card(o, idx, path, anchors) -%}
+<article class="object-card acc-{{ idx % 12 }}" id="object-{{ idx }}" data-spy>
+  <div class="object-stripe" aria-hidden="true"></div>
+  <header class="object-head">
+    <span class="object-index" aria-hidden="true">{{ '%02d'|format(idx + 1) }}</span>
+    <div class="object-heading">
+      <p class="object-path">{{ path }}</p>
+      <h3 class="object-title">{{ o.Ident }}</h3>
+      <p class="object-meta">
+        <span class="chip chip-solid">{{ o.Type }}</span>
+        <span class="chip">Level {{ o.Depth + 1 }}</span>
+        {% if o.Sections %}<span class="chip">{{ o.Sections|length }} data {{ 'section' if o.Sections|length == 1 else 'sections' }}</span>{% endif %}
+      </p>
+    </div>
+    <a class="object-permalink" href="#object-{{ idx }}" title="Permalink to {{ o.Ident }}" aria-label="Permalink to {{ o.Ident }}">{{ ui.icon('link', 16) }}</a>
+  </header>
+  <div class="object-body">
+    {% if not o.Sections -%}
+    <p class="empty-line">{{ ui.icon('info', 16) }}<span>No measurements were recorded for this body.</span></p>
+    {%- endif %}
+    {% for section in o.Sections -%}
+      {{ section_block(section, idx, loop.index, anchors) }}
+    {%- endfor %}
+  </div>
+</article>
+{%- endmacro %}
+
+{# Chooses between a key/value panel and a collapsible table panel. #}
+{% macro section_block(section, objidx, sidx, anchors) -%}
+{% if section.Fields is defined and section.Fields -%}
+  {{ fields_panel(section) }}
+{% elif section.Rows is defined and section.Rows and section.Columns -%}
+  {{ table_panel(section, objidx, sidx, anchors) }}
+{%- endif %}
+{%- endmacro %}
+
+{% macro fields_panel(section) -%}
+{% set fields = section.Fields -%}
+{% set plain = namespace(n=0) -%}
+{% for key, value in fields.items() -%}
+  {% if not chart.is_composition(value) %}{% set plain.n = plain.n + 1 %}{% endif -%}
+{% endfor -%}
+<section class="panel">
+  <h4 class="panel-h">
+    <span class="panel-heading">
+      <span class="panel-icon">{{ ui.section_icon(section.Title) }}</span>
+      <span class="panel-title">{{ section.Title }}</span>
+    </span>
+  </h4>
+  <div class="panel-content">
+    {% if plain.n -%}
+    <div class="stat-grid">
+      {% for key, value in fields.items() -%}
+        {% if not chart.is_composition(value) -%}
+        <div class="stat-card">
+          <p class="stat-label">{{ key }}</p>
+          <p class="stat-value">{{ cell(value) }}</p>
+        </div>
+        {% endif -%}
+      {% endfor -%}
+    </div>
+    {%- endif %}
+    {% for key, value in fields.items() -%}
+      {% if chart.is_composition(value) -%}
+      <div class="compose-block">
+        <p class="compose-title">{{ key }}</p>
+        {{ chart.composition(value) }}
+      </div>
+      {% endif -%}
+    {% endfor -%}
+  </div>
+</section>
+{%- endmacro %}
+
+{#
+  Multi-row sections (ring systems, satellite lists) are collapsible.
+  Satellite lists default to collapsed when there are more than four entries,
+  very long tables are collapsed as well so that the page stays scannable.
+#}
+{% macro table_panel(section, objidx, sidx, anchors) -%}
+{% set sid = 'panel-' ~ objidx ~ '-' ~ sidx -%}
+{% set rows = section.Rows -%}
+{% set is_satellites = section.Title == LOC('卫星列表') -%}
+{% set collapsed = (is_satellites and rows|length > 4) or rows|length > 40 -%}
+<section class="panel" data-collapsible data-collapsed="{{ 'true' if collapsed else 'false' }}">
+  <h4 class="panel-h">
+    <button class="panel-heading is-toggle" type="button" aria-expanded="{{ 'false' if collapsed else 'true' }}" aria-controls="{{ sid }}">
+      <span class="panel-icon">{{ ui.section_icon(section.Title) }}</span>
+      <span class="panel-title">{{ section.Title }}</span>
+      <span class="badge">{{ rows|length }}</span>
+      <span class="chevron">{{ ui.icon('chevron', 16) }}</span>
+    </button>
+  </h4>
+  <div class="panel-content" id="{{ sid }}">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>{% for column in section.Columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for row in rows -%}
+          <tr>
+            {% for column in section.Columns -%}
+            {% set value = row.get(column) -%}
+            <td>
+              {%- if column == LOC('卫星名') -%}
+                {%- set href = anchor_for(value, anchors) -%}
+                {%- if href -%}<a class="row-link" href="{{ href }}">{{ value }}</a>{%- else -%}{{ cell(value) }}{%- endif -%}
+              {%- else -%}
+                {{ cell(value) }}
+              {%- endif -%}
+            </td>
+            {%- endfor %}
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{%- endmacro %}

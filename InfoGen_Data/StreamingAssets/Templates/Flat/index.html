@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+{% include "Flat/parts/head.html" %}
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="shell" id="shell">
+{% include "Flat/parts/sidebar.html" %}
+<button class="scrim" id="scrim" type="button" aria-label="Close navigation" tabindex="-1" hidden></button>
+<main class="main" id="main">
+{% include "Flat/parts/hero.html" %}
+{% include "Flat/parts/overview.html" %}
+{% include "Flat/parts/objects.html" %}
+{% include "Flat/parts/minor.html" %}
+{% include "Flat/parts/footer.html" %}
+</main>
+</div>
+<script>
+{% include "Flat/parts/app.js" %}
+</script>
+</body>
+</html>

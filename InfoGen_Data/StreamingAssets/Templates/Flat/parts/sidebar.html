@@ -1,0 +1,45 @@
+{% import "Flat/macros/icons.html" as ui %}
+{% import "Flat/macros/nav.html" as nav %}
+<aside class="sidebar" id="sidebar" aria-label="System navigation">
+  <div class="brand">
+    <span class="brand-mark">{{ ui.icon('orbit', 24) }}</span>
+    <div class="brand-text">
+      <p class="brand-kicker">DetailedInfoGen</p>
+      <p class="brand-title" title="{{ MainID }}">{{ MainID }}</p>
+    </div>
+  </div>
+  <div class="side-scroll">
+    {% if Objects -%}
+    <div class="side-search">
+      <label class="sr-only" for="nav-search">Search bodies</label>
+      <span class="side-search-icon">{{ ui.icon('search', 16) }}</span>
+      <input class="field" id="nav-search" type="search" placeholder="Search bodies&hellip;" autocomplete="off" spellcheck="false">
+      <button class="field-clear" id="nav-search-clear" type="button" aria-label="Clear search">{{ ui.icon('close', 14) }}</button>
+    </div>
+    {%- endif %}
+    <nav class="quick-nav" aria-label="Report sections">
+      <a href="#overview">Overview</a>
+      <a href="#objects">Bodies</a>
+      <a href="#minor-bodies">Minor bodies</a>
+    </nav>
+    {% if Objects -%}
+    <div class="side-tools">
+      <p class="side-tools-label">{{ Objects|length }} bodies in the tree</p>
+      <div class="side-tools-btns">
+        <button class="btn btn-ghost btn-xs" type="button" id="expand-all">{{ ui.icon('expand', 13) }}<span>Expand all</span></button>
+        <button class="btn btn-ghost btn-xs" type="button" id="collapse-all">{{ ui.icon('collapse', 13) }}<span>Collapse all</span></button>
+      </div>
+    </div>
+    <nav class="nav-wrap" aria-label="Body tree">
+      {{ nav.nav_tree(Objects) }}
+    </nav>
+    <p class="side-empty" id="nav-empty" hidden>No bodies match that search.</p>
+    {%- else -%}
+      <p class="side-empty">No bodies were recorded for this system.</p>
+    {%- endif %}
+  </div>
+  <div class="side-foot">
+    <span class="side-foot-dot" aria-hidden="true"></span>
+    <span>{{ Objects|length }} bodies &middot; {{ MinorObjects.Rows|length }} minor bodies</span>
+  </div>
+</aside>

@@ -1,0 +1,39 @@
+{% import "Flat/macros/cards.html" as cards %}
+{% import "Flat/macros/icons.html" as ui %}
+{% set anchors = {} %}
+{% for o in Objects -%}
+  {% set _ = anchors.update({o.Ident: loop.index0}) %}
+{%- endfor %}
+<section class="block block--muted" id="objects" data-spy>
+  <div class="block-inner">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">02 &mdash; Catalogue</p>
+        <h2 class="section-title">Bodies</h2>
+      </div>
+      <p class="section-note">Bodies appear in system order. Nested entries are indented in the tree on the left; satellite and ring tables can be collapsed, and any name in a satellite list links to that body.</p>
+    </div>
+    {% if Objects -%}
+    {% set walk = namespace(stack=[]) %}
+    <div class="object-list">
+      {% for o in Objects -%}
+        {% set keep = namespace(items=[]) -%}
+        {% for entry in walk.stack -%}
+          {% if entry.depth < o.Depth %}{% set keep.items = keep.items + [entry] %}{% endif -%}
+        {% endfor -%}
+        {% set walk.stack = keep.items -%}
+        {% set ancestors = walk.stack|map(attribute='name')|join(' / ') -%}
+        {% set path = (ancestors ~ ' / ' ~ o.Ident) if ancestors else o.Ident -%}
+        {{ cards.object_card(o, loop.index0, path, anchors) }}
+        {% set walk.stack = walk.stack + [{'name': o.Ident, 'depth': o.Depth}] -%}
+      {%- endfor %}
+    </div>
+    {%- else -%}
+    <div class="empty-state">
+      {{ ui.icon('info', 28) }}
+      <p class="empty-title">No bodies recorded</p>
+      <p class="empty-note">The generator did not return any bodies for this system. The minor body catalogue below may still contain entries.</p>
+    </div>
+    {%- endif %}
+  </div>
+</section>

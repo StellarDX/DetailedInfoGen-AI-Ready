@@ -1,0 +1,28 @@
+{% import "Flat/macros/icons.html" as ui %}
+<section class="block block--white" id="overview" data-spy>
+  <div class="block-inner">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">01 &mdash; Overview</p>
+        <h2 class="section-title">System overview</h2>
+      </div>
+      <p class="section-note">Summary figures for the {{ MainID }} system, as produced by the generator.</p>
+    </div>
+    {% if SystemInfo -%}
+    <div class="stat-grid">
+      {% for key, value in SystemInfo.items() -%}
+      <div class="stat-card st-{{ loop.index0 % 6 }}">
+        <p class="stat-label">{{ key }}</p>
+        <p class="stat-value{% if value is string %} is-text{% endif %}">{{ value }}</p>
+      </div>
+      {%- endfor %}
+    </div>
+    {%- else -%}
+    <div class="empty-state">
+      {{ ui.icon('info', 28) }}
+      <p class="empty-title">No system figures</p>
+      <p class="empty-note">This report was generated without system-level statistics.</p>
+    </div>
+    {%- endif %}
+  </div>
+</section>

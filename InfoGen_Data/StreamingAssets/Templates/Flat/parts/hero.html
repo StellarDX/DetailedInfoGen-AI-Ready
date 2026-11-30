@@ -1,0 +1,35 @@
+{% import "Flat/macros/icons.html" as ui %}
+{% set top_depth = (Objects|map(attribute='Depth')|max) if Objects else 0 %}
+{% set n_bodies = Objects|length %}
+{% set n_minor = MinorObjects.Rows|length %}
+{% set n_levels = (top_depth + 1) if n_bodies else 0 %}
+{% set body_word = 'body' if n_bodies == 1 else 'bodies' %}
+{% set body_verb = 'is' if n_bodies == 1 else 'are' %}
+{% set minor_word = 'minor body' if n_minor == 1 else 'minor bodies' %}
+{% set level_word = 'level' if n_levels == 1 else 'levels' %}
+<header class="hero" id="top">
+  <div class="hero-shapes" aria-hidden="true">
+    <span class="shape shape-circle"></span>
+    <span class="shape shape-square"></span>
+    <span class="shape shape-ring"></span>
+  </div>
+  <div class="hero-inner">
+    <button class="hero-menu" type="button" id="side-toggle" aria-controls="sidebar" aria-expanded="false">
+      {{ ui.icon('menu', 18) }}<span>Menu</span>
+    </button>
+    <p class="hero-eyebrow">Planetary system report</p>
+    <h1 class="hero-title">{{ MainID }}</h1>
+    {% if n_bodies == 0 -%}
+    <p class="hero-sub">No bodies have been catalogued for this system yet &mdash; the sections below record what the generator returned.</p>
+    {%- elif n_minor -%}
+    <p class="hero-sub">{{ n_bodies }} {{ body_word }} {{ body_verb }} catalogued for this system, plus {{ n_minor }} {{ minor_word }} &mdash; every atmosphere, ocean and ring system listed as recorded.</p>
+    {%- else -%}
+    <p class="hero-sub">{{ n_bodies }} {{ body_word }} {{ body_verb }} catalogued for this system &mdash; every atmosphere, ocean and ring system listed as recorded.</p>
+    {%- endif %}
+    <div class="hero-chips">
+      <span class="hero-chip">{{ ui.icon('globe', 15) }}<strong>{{ n_bodies }}</strong> {{ body_word }}</span>
+      <span class="hero-chip">{{ ui.icon('layers', 15) }}<strong>{{ n_levels }}</strong> {{ level_word }}</span>
+      <span class="hero-chip">{{ ui.icon('asteroid', 15) }}<strong>{{ n_minor }}</strong> {{ minor_word }}</span>
+    </div>
+  </div>
+</header>

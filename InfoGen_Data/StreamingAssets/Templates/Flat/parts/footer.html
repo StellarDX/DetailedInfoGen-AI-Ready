@@ -1,0 +1,17 @@
+{% import "Flat/macros/icons.html" as ui %}
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <p class="foot-kicker">DetailedInfoGen</p>
+      <p class="foot-title">{{ MainID }}</p>
+      <p class="foot-sub">Planetary system report</p>
+    </div>
+    <p class="foot-note">All figures use the precision configured for this report. Atmosphere and ocean compositions are given as percentages by volume; the charts normalise each slice to the recorded total.</p>
+    <div class="foot-badges">
+      <span class="foot-badge">English (UK)</span>
+      <span class="foot-badge">{{ Objects|length }} bodies</span>
+      <span class="foot-badge">{{ MinorObjects.Rows|length }} minor bodies</span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" id="back-top" type="button" title="Back to top" aria-label="Back to top">{{ ui.icon('arrow-up', 20) }}</button>

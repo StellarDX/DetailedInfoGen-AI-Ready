@@ -1,0 +1,61 @@
+{% macro icon(name, size=18) -%}
+<svg class="ico" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if name == 'search' -%}
+<circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.4-4.4"/>
+{%- elif name == 'chevron' -%}
+<path d="m6 9 6 6 6-6"/>
+{%- elif name == 'close' -%}
+<path d="M18 6 6 18M6 6l12 12"/>
+{%- elif name == 'menu' -%}
+<path d="M4 6h16M4 12h16M4 18h16"/>
+{%- elif name == 'arrow-up' -%}
+<path d="M12 19V5M5 12l7-7 7 7"/>
+{%- elif name == 'link' -%}
+<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.72"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+{%- elif name == 'orbit' -%}
+<circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-28 12 12)"/><circle cx="20.2" cy="8.6" r="1.5"/>
+{%- elif name == 'layers' -%}
+<path d="m12 2 9 4.8-9 4.8-9-4.8L12 2Z"/><path d="m3 12.2 9 4.8 9-4.8"/><path d="m3 17 9 4.8L21 17"/>
+{%- elif name == 'cloud' -%}
+<path d="M17.4 19a4.3 4.3 0 0 0 .4-8.6 6 6 0 0 0-11.6 1.3A3.9 3.9 0 0 0 6.9 19h10.5Z"/>
+{%- elif name == 'waves' -%}
+<path d="M2 7.5c2 0 2.8-1.8 4.6-1.8s2.6 1.8 4.6 1.8 2.8-1.8 4.6-1.8S18.4 7.5 22 7.5"/><path d="M2 13c2 0 2.8-1.8 4.6-1.8s2.6 1.8 4.6 1.8 2.8-1.8 4.6-1.8S18.4 13 22 13"/><path d="M2 18.5c2 0 2.8-1.8 4.6-1.8s2.6 1.8 4.6 1.8 2.8-1.8 4.6-1.8 2.8 1.8 3.6 1.8"/>
+{%- elif name == 'leaf' -%}
+<path d="M11 20.5A7 7 0 0 1 9.8 6.6C15.5 5.5 17 5 19 2.5c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21.5c0-3 1.9-5.4 5.1-6C9.5 15 12 13.5 13 12.5"/>
+{%- elif name == 'rings' -%}
+<circle cx="12" cy="12" r="5.6"/><ellipse cx="12" cy="12" rx="10.6" ry="4" transform="rotate(-22 12 12)"/>
+{%- elif name == 'moons' -%}
+<circle cx="10.5" cy="10.5" r="4.6"/><circle cx="18.4" cy="17.4" r="2.4"/><path d="M15.6 18.9a6.4 6.4 0 0 1-8.3-4.4"/>
+{%- elif name == 'globe' -%}
+<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9Z"/>
+{%- elif name == 'star' -%}
+<path d="m12 2.5 2.9 6 6.6.9-4.8 4.7 1.2 6.6-5.9-3.1-5.9 3.1 1.2-6.6L2.5 9.4l6.6-.9 2.9-6Z"/>
+{%- elif name == 'info' -%}
+<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6h.01"/>
+{%- elif name == 'asteroid' -%}
+<path d="m12 2.7 7.4 4.1 1.8 8.1-5.6 6.2-8.1 1L2.8 14l1.9-7.9L12 2.7Z"/><circle cx="9.4" cy="9.6" r="1.4"/><circle cx="15" cy="14.4" r="2"/>
+{%- elif name == 'comet' -%}
+<circle cx="8" cy="16" r="3.2"/><path d="M11 13.4 20 4.4"/><path d="M13.6 18.2 20 11.8"/><path d="M8.4 12.4 12.6 8.2"/>
+{%- elif name == 'list' -%}
+<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>
+{%- elif name == 'expand' -%}
+<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+{%- elif name == 'collapse' -%}
+<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>
+{%- else -%}
+<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro section_icon(title) -%}
+{%- if title == LOC('轨道数据') -%}{{ icon('orbit', 18) }}
+{%- elif title == LOC('物理数据') -%}{{ icon('layers', 18) }}
+{%- elif title == LOC('大气') -%}{{ icon('cloud', 18) }}
+{%- elif title == LOC('海洋') -%}{{ icon('waves', 18) }}
+{%- elif title == LOC('生物圈') -%}{{ icon('leaf', 18) }}
+{%- elif title == LOC('环系统') -%}{{ icon('rings', 18) }}
+{%- elif title == LOC('卫星列表') -%}{{ icon('moons', 18) }}
+{%- else -%}{{ icon('list', 18) }}
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,60 @@
+{% import "Flat/macros/icons.html" as ui %}
+
+{#
+  Hierarchical object tree.
+
+  Jinja2Generator emits a flat, depth-first list where every entry carries a
+  Depth; the tree is rebuilt here with a stack of ancestors, so no extra data is
+  needed from the generator. Every link points at the matching body anchor.
+#}
+{% macro nav_tree(objs) -%}
+{% set ns = namespace(children={}, roots=[], stack=[]) -%}
+{% for o in objs -%}
+  {% set depth = o.Depth -%}
+  {% set keep = namespace(items=[]) -%}
+  {% for entry in ns.stack -%}
+    {% if entry.depth < depth %}{% set keep.items = keep.items + [entry] %}{% endif -%}
+  {% endfor -%}
+  {% set ns.stack = keep.items -%}
+  {% if ns.stack -%}
+    {% set parent = ns.stack[-1].index -%}
+    {% set _ = ns.children.setdefault(parent, []).append(loop.index0) -%}
+  {% else -%}
+    {% set ns.roots = ns.roots + [loop.index0] -%}
+  {% endif -%}
+  {% set ns.stack = ns.stack + [{'index': loop.index0, 'depth': depth}] -%}
+{% endfor -%}
+<ul class="nav-tree" id="nav-tree">
+  {% for root in ns.roots -%}
+    {{ nav_node(root, ns.children, objs) }}
+  {% endfor -%}
+</ul>
+{%- endmacro %}
+
+{% macro nav_node(index, children, objs) -%}
+{% set o = objs[index] -%}
+{% set kids = children.get(index, []) -%}
+<li class="nav-item acc-{{ index % 12 }}{% if kids %} has-kids is-open{% endif %}" data-name="{{ (o.Ident ~ ' ' ~ o.Type)|lower }}">
+  <div class="nav-row">
+    {% if kids -%}
+    <button class="nav-caret" type="button" aria-expanded="true" aria-label="Collapse {{ o.Ident }}" title="Expand or collapse">
+      {{ ui.icon('chevron', 14) }}
+    </button>
+    {%- else -%}
+    <span class="nav-caret-space" aria-hidden="true"></span>
+    {%- endif -%}
+    <a class="nav-link" href="#object-{{ index }}" title="{{ o.Ident }}">
+      <span class="nav-dot" aria-hidden="true"></span>
+      <span class="nav-name">{{ o.Ident }}</span>
+      {% if kids %}<span class="nav-count" title="{{ kids|length }} nested {{ 'body' if kids|length == 1 else 'bodies' }}">{{ kids|length }}</span>{% endif %}
+    </a>
+  </div>
+  {% if kids -%}
+  <ul class="nav-children">
+    {% for kid in kids -%}
+      {{ nav_node(kid, children, objs) }}
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+</li>
+{%- endmacro %}

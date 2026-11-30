@@ -1,0 +1,50 @@
+{% import "Flat/macros/icons.html" as ui %}
+{% import "Flat/macros/cards.html" as cards %}
+{% set rows = MinorObjects.Rows %}
+<section class="block block--white" id="minor-bodies" data-spy>
+  <div class="block-inner">
+    <div class="section-head">
+      <div>
+        <p class="section-kicker">03 &mdash; Minor bodies</p>
+        <h2 class="section-title">Asteroids and comets</h2>
+      </div>
+      <p class="section-note">Filter the catalogue by name, type, mass, orbit or any other value in the table.</p>
+    </div>
+    {% if rows -%}
+    <div class="minor-panel">
+      <div class="minor-toolbar">
+        <div class="minor-search">
+          <label class="sr-only" for="minor-search">Search minor bodies</label>
+          <span class="side-search-icon" aria-hidden="true">{{ ui.icon('search', 16) }}</span>
+          <input class="field" id="minor-search" type="search" placeholder="Search minor bodies&hellip;" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="minor-count" aria-live="polite">Showing <strong id="minor-shown">{{ rows|length }}</strong> of {{ rows|length }}</p>
+      </div>
+      <div class="minor-table-wrap">
+        <table class="data-table data-table--minor" id="minor-table">
+          <caption class="sr-only">Minor bodies recorded for this system</caption>
+          <thead>
+            <tr>{% for column in MinorObjects.Columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody>
+            {% for row in rows -%}
+            <tr data-search="{{ row.values()|map('string')|join(' ')|lower }}">
+              {% for column in MinorObjects.Columns -%}
+              <td>{{ cards.cell(row.get(column)) }}</td>
+              {%- endfor %}
+            </tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="minor-empty" id="minor-none" hidden>No minor bodies match that search.</p>
+    </div>
+    {%- else -%}
+    <div class="empty-state">
+      {{ ui.icon('asteroid', 28) }}
+      <p class="empty-title">No minor bodies</p>
+      <p class="empty-note">This system was generated without an asteroid or comet catalogue.</p>
+    </div>
+    {%- endif %}
+  </div>
+</section>
