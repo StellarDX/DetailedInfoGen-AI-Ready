@@ -93,6 +93,7 @@ P = 可用，U = 可用但不稳定，E = 不可用
 | Rustup | 1.100以上 | **软件本身没有Rust编写的模块**，部分python依赖引入了Rust优化性能，若使用Python 3.16以上版本则需要用此工具编译这部分依赖。 |
 | Apache Arrow | 见Python依赖清单 | 数据传输部分由Arrow底座完成，需要手动安装Arrow底座时考虑。**这个中间件安装难度较大，可参考[Arrow部署文档](./InfoGen_Data/Documents/Arrow部署文档.md)** |
 | [CFFI](https://github.com/cffi/cffi) | 主线版本（不稳定） | LangChain和FastMCP依赖，部分Python版本需手动安装 |
+| [ZStandard](https://github.com/indygreg/python-zstandard/) | 主线版本（不稳定） | LangChain依赖，部分Python版本需手动安装 |
 
 ### 依赖说明
 
