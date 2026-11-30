@@ -67,9 +67,9 @@ P = 可用，U = 可用但不稳定，E = 不可用
 | Python版本号 | 读取SC生成系统报告 | 数据库联动 | 内置AI客户端 | MCP服务 |
 | --- | --- | --- | --- | --- |
 | 3.15 | P | P | P | P |
-| 3.16（前瞻） | P | P | E[1] | U[2] |
+| 3.16（前瞻） | P | P | U[1] | U[2] |
 
-[1]：ZStandard编译问题导致Langchain及相关组件不可用。\
+[1]：LangChain依赖的ZStandard需要手动部署主线版本。此依赖包用较高版本的GCC无法编译通过，出现此问题可换用[LLVM](https://github.com/llvm/llvm-project)。\
 [2]：需要手动安装CFFI的主线版本且尚未充分测试（直接下载解压然后pip install整个目录即可）。
 
 ## 安装部署
