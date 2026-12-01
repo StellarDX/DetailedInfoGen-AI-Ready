@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ Title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ Trae-Matrix-Mint · 设计 Token ============ */
+  :root {
+    --bg: #0A0B0D;
+    --bg-void: #000000;
+    --surface: #121314;
+    --surface-2: #171A1C;
+    --overlay-04: rgba(237,239,242,0.04);
+    --overlay-08: rgba(237,239,242,0.08);
+    --overlay-18: rgba(237,239,242,0.18);
+    --accent: #32F08C;
+    --accent-deep: #3EE1A3;
+    --accent-soft: #A0FDE7;
+    --ink: #FFFFFF;
+    --ink-offwhite: #F5F9FE;
+    --ink-muted: #A6AAB5;
+    --ink-faint: #787D87;
+    --ink-dark: #0A0B0D;
+    --border: rgba(255,255,255,0.18);
+    --border-soft: rgba(255,255,255,0.08);
+    --grad-accent: linear-gradient(90deg, #3EE1A3 0%, #32F08C 36%, #60F2BD 71.6%, #A0FDE7 100%);
+    --r-sm: 2px;
+    --r-md: 4px;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+    --sans: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent); color: var(--ink-dark); }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ============ 整体布局 ============ */
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ============ 侧边栏导航 ============ */
+  .sidebar {
+    width: 300px;
+    flex: 0 0 300px;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    background: var(--bg-void);
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+  }
+
+  .sidebar__brand {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .sidebar__brand .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.35px;
+  }
+  .sidebar__brand .logo .diamond {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    display: inline-block;
+  }
+  .sidebar__brand .sub {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.35px;
+  }
+
+  .sidebar__search {
+    padding: 16px 16px 12px;
+  }
+  .nav-search {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
+  .nav-search::placeholder { color: var(--ink-faint); }
+  .nav-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(50,240,140,0.25);
+  }
+
+  .sidebar__tree {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 12px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--overlay-18) transparent;
+  }
+  .sidebar__tree ul { list-style: none; }
+  .sidebar__tree ul ul { margin-left: 14px; border-left: 1px dashed var(--overlay-18); padding-left: 8px; }
+
+  .nav-node__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-radius: var(--r-sm);
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    text-align: left;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
+  }
+  .nav-node__row:hover { background: var(--overlay-08); color: var(--ink-offwhite); }
+  .nav-node__row.is-active { color: var(--accent); background: var(--overlay-04); }
+
+  .nav-node__toggle {
+    flex: 0 0 14px;
+    width: 14px; height: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; cursor: pointer;
+    color: var(--ink-faint);
+    font-family: var(--mono); font-size: 10px;
+    transition: transform 0.15s var(--ease);
+  }
+  .nav-node__toggle.is-open { transform: rotate(90deg); }
+  .nav-node__toggle.leaf { visibility: hidden; }
+
+  .nav-node__label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-node__type {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.35px;
+    color: var(--ink-faint);
+    flex: 0 0 auto;
+  }
+
+  .nav-empty {
+    padding: 24px 10px;
+    color: var(--ink-faint);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* ============ 正文 ============ */
+  .content {
+    flex: 1;
+    margin-left: 300px;
+    padding: 0 32px 120px;
+    max-width: 1440px;
+    min-width: 0; /* 允许 flex 子项收缩，避免栅格被 min-content 撑成一行溢出 */
+  }
+
+  /* Hero 点云 */
+  .hero {
+    position: relative;
+    min-height: 320px;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 72px 0 48px;
+    overflow: hidden;
+  }
+  #dotCloud {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .hero__inner { position: relative; z-index: 1; }
+  .hero__eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.35px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero__title {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    color: var(--ink-offwhite);
+    max-width: 900px;
+  }
+  .hero__meta {
+    margin-top: 20px;
+    color: var(--ink-muted);
+    font-size: 14px;
+    max-width: 640px;
+  }
+
+  /* 区块标题 */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin: 64px 0 24px;
+  }
+  .section-head__index {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: 0.35px;
+  }
+  .section-head__title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink-offwhite);
+    letter-spacing: normal;
+  }
+  .section-head__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+  }
+
+  /* 系统信息统计卡 */
+  .sys-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .sys-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    padding: 20px;
+    min-width: 0;
+  }
+  .sys-card__label {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+  .sys-card__value {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.35px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 物体卡片 */
+  .obj {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    padding: 28px;
+    margin-bottom: 24px;
+    scroll-margin-top: 24px;
+    transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .obj:hover { border-color: rgba(50,240,140,0.4); transform: translateY(-2px); }
+  .obj.is-flash { border-color: var(--accent); }
+
+  .obj__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed var(--overlay-18);
+  }
+  .obj__index {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: 0.35px;
+  }
+  .obj__name {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink-offwhite);
+  }
+  .obj__badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.35px;
+    color: var(--ink-dark);
+    background: var(--grad-accent);
+    border-radius: var(--r-sm);
+    padding: 2px 8px;
+  }
+
+  /* 数据小节 */
+  .sec { margin-top: 22px; }
+  .sec__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-offwhite);
+    margin-bottom: 12px;
+  }
+  .sec__title::before {
+    content: "";
+    width: 6px; height: 6px;
+    background: var(--accent);
+    transform: rotate(45deg);
+    flex: 0 0 6px;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px 24px;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 8px 0;
+  }
+  .kv__k { color: var(--ink-muted); font-size: 13px; }
+  .kv__v {
+    color: var(--ink-offwhite);
+    font-family: var(--mono);
+    font-size: 13px;
+    text-align: right;
+    word-break: break-all;
+  }
+
+  /* 成分图表 */
+  .comp-chart { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .comp-row { display: grid; grid-template-columns: 140px 1fr 72px; gap: 12px; align-items: center; }
+  .comp-row__name {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .comp-row__track {
+    height: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+  }
+  .comp-row__bar {
+    height: 100%;
+    background: var(--grad-accent);
+    border-radius: var(--r-sm);
+    width: 0;
+    transition: width 0.3s var(--ease);
+  }
+  .comp-row__pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent);
+    text-align: right;
+  }
+  .comp-stack {
+    display: flex;
+    height: 12px;
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    margin-bottom: 4px;
+  }
+  .comp-stack span { display: block; height: 100%; }
+
+  /* 可折叠子物体 / 环系统列表 */
+  details.collapse {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-md);
+    margin-top: 12px;
+  }
+  details.collapse > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-offwhite);
+    user-select: none;
+  }
+  details.collapse > summary::-webkit-details-marker { display: none; }
+  details.collapse > summary .chev {
+    font-family: var(--mono);
+    color: var(--accent);
+    transition: transform 0.15s var(--ease);
+  }
+  details.collapse[open] > summary .chev { transform: rotate(90deg); }
+  details.collapse > summary .count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.35px;
+  }
+  .collapse__body { padding: 0 16px 16px; }
+
+  /* 数据表 */
+  .tbl-wrap { overflow-x: auto; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data th {
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.35px;
+    color: var(--accent);
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--overlay-18);
+    white-space: nowrap;
+  }
+  table.data td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-soft);
+    color: var(--ink-offwhite);
+    font-family: var(--mono);
+    font-size: 12px;
+    word-break: break-all;
+  }
+  table.data tr:hover td { background: var(--overlay-04); }
+  table.data tr.row-hidden { display: none; }
+
+  /* 小行星列表工具栏 */
+  .minor-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .minor-search {
+    flex: 1 1 260px;
+    max-width: 360px;
+    background: var(--surface-2);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
+  .minor-search::placeholder { color: var(--ink-faint); }
+  .minor-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(50,240,140,0.25);
+  }
+  .minor-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.35px;
+  }
+
+  /* 返回顶部 */
+  .to-top {
+    position: fixed;
+    right: 32px; bottom: 32px;
+    width: 44px; height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 30;
+    transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+  }
+  .to-top:hover { border-color: var(--accent); background: var(--surface); }
+
+  /* 页脚巨型裁切字标 */
+  .footer-band {
+    margin: 96px -32px 0;
+    background: var(--accent);
+    overflow: hidden;
+    position: relative;
+    height: clamp(150px, 22vw, 300px);
+  }
+  .footer-band__word {
+    position: absolute;
+    left: 50%;
+    bottom: -12%; /* 字标下部被绿带底边裁切 */
+    transform: translateX(-50%);
+    font-weight: 700;
+    font-size: clamp(110px, 22vw, 360px);
+    line-height: 1;
+    letter-spacing: -4px;
+    color: var(--ink-dark);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .shell { flex-direction: column; }
+    .sidebar {
+      position: static;
+      width: 100%;
+      flex: 0 0 auto;
+      max-height: 46vh;
+      border-right: 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .content { margin-left: 0; padding: 0 20px 80px; }
+    .footer-band { margin: 64px -20px 0; height: 120px; }
+    .footer-band__word { font-size: 84px; bottom: -8%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ 侧边栏 ============ -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="logo"><span class="diamond"></span>INFOGEN</div>
+      <div class="sub">// {{ Title }}</div>
+    </div>
+    <div class="sidebar__search">
+      <input id="navSearch" class="nav-search" type="search" placeholder="搜索天体…" autocomplete="off">
+    </div>
+    <nav id="navTree" class="sidebar__tree" aria-label="天体导航"></nav>
+  </aside>
+
+  <!-- ============ 正文 ============ -->
+  <main class="content">
+
+    <!-- Hero -->
+    <header class="hero">
+      <canvas id="dotCloud"></canvas>
+      <div class="hero__inner">
+        <div class="hero__eyebrow">◆ SYSTEM CATALOG · {{ MainID }}</div>
+        <h1 class="hero__title">{{ Title }}</h1>
+        <p class="hero__meta">本目录按轨道层级记录该行星系统内的恒星、行星、卫星与环系统数据；左侧导航可按层级折叠检索，点击条目定位至对应章节。</p>
+      </div>
+    </header>
+
+    <!-- 行星系统信息 -->
+    <section id="system">
+      <div class="section-head">
+        <span class="section-head__index">[01]</span>
+        <h2 class="section-head__title">{{ LOC("行星系统信息") }}</h2>
+        <span class="section-head__rule"></span>
+      </div>
+      <div class="sys-grid">
+        {% for k, v in SystemInfo.items() %}
+        <div class="sys-card">
+          <div class="sys-card__label">{{ k }}</div>
+          <div class="sys-card__value">{{ v }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 物体列表 -->
+    <section id="objects">
+      <div class="section-head">
+        <span class="section-head__index">[02]</span>
+        <h2 class="section-head__title">{{ LOC("物体列表") }}</h2>
+        <span class="section-head__rule"></span>
+      </div>
+
+      {% for Obj in Objects %}
+      <article class="obj" id="obj-{{ loop.index0 }}" data-ident="{{ Obj.Ident }}">
+        <header class="obj__head">
+          <span class="obj__index">[{{ "%02d"|format(loop.index0) }}]</span>
+          <h3 class="obj__name">{{ Obj.Ident }}</h3>
+          {% if Obj.Type %}<span class="obj__badge">{{ Obj.Type }}</span>{% endif %}
+        </header>
+
+        {% for Sec in Obj.Sections %}
+          {% if Sec.Fields is defined %}
+          <div class="sec">
+            <div class="sec__title">{{ Sec.Title }}</div>
+            {% if Sec.Title == LOC("大气") or Sec.Title == LOC("海洋") %}
+            <div class="comp-block" data-kind="{{ Sec.Title }}">
+              <div class="kv-grid">
+                {% for k, v in Sec.Fields.items() %}
+                  {% if k == LOC("大气成分") or k == LOC("海洋成分") %}
+                  <div class="comp-raw" hidden>{{ v }}</div>
+                  {% else %}
+                  <div class="kv"><span class="kv__k">{{ k }}</span><span class="kv__v">{{ v }}</span></div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <div class="comp-stack" aria-hidden="true"></div>
+              <div class="comp-chart"></div>
+            </div>
+            {% else %}
+            <div class="kv-grid">
+              {% for k, v in Sec.Fields.items() %}
+              <div class="kv"><span class="kv__k">{{ k }}</span><span class="kv__v">{{ v }}</span></div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% else %}
+          <details class="collapse" {% if Sec.Title != LOC("卫星列表") %}open{% endif %}>
+            <summary>
+              <span class="chev">▸</span>
+              <span>{{ Sec.Title }}</span>
+              <span class="count">{{ Sec.Rows|length }} 条记录</span>
+            </summary>
+            <div class="collapse__body">
+              <div class="tbl-wrap">
+                <table class="data">
+                  <thead>
+                    <tr>
+                      {% for Col in Sec.Columns %}<th>{{ Col }}</th>{% endfor %}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for Row in Sec.Rows %}
+                    <tr>
+                      {% for Col in Sec.Columns %}<td>{{ Row[Col] }}</td>{% endfor %}
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+          {% endif %}
+        {% endfor %}
+      </article>
+      {% endfor %}
+    </section>
+
+    <!-- 小行星列表 -->
+    <section id="minor">
+      <div class="section-head">
+        <span class="section-head__index">[03]</span>
+        <h2 class="section-head__title">{{ LOC("小行星列表") }}</h2>
+        <span class="section-head__rule"></span>
+      </div>
+      <div class="minor-toolbar">
+        <input id="minorSearch" class="minor-search" type="search" placeholder="搜索小行星 / 彗星…" autocomplete="off">
+        <span id="minorCount" class="minor-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data" id="minorTable">
+          <thead>
+            <tr>
+              {% for Col in MinorObjects.Columns %}<th>{{ Col }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for Row in MinorObjects.Rows %}
+            <tr>
+              {% for Col in MinorObjects.Columns %}<td>{{ Row[Col] }}</td>{% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 页脚巨带 -->
+    <footer class="footer-band">
+      <div class="footer-band__word">INFOGEN</div>
+    </footer>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" title="返回顶部" aria-label="返回顶部">⊕</button>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 导航数据（与正文锚点一一对应） ---------- */
+  var NAV_DATA = [
+    {% for Obj in Objects %}
+    {% set anchor = "obj-" ~ loop.index0 %}
+    {{ {"ident": Obj.Ident, "type": Obj.Type, "depth": Obj.Depth|default(0), "anchor": anchor} | tojson }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  var tree = document.getElementById("navTree");
+  var navSearch = document.getElementById("navSearch");
+
+  /* 根据扁平数组与 Depth 重建层级树 */
+  function buildTree(items) {
+    var root = [];
+    var stack = [{ depth: -1, children: root }];
+    items.forEach(function (it) {
+      var node = { item: it, children: [] };
+      while (stack.length > 1 && stack[stack.length - 1].depth >= it.depth) {
+        stack.pop();
+      }
+      stack[stack.length - 1].children.push(node);
+      stack.push({ depth: it.depth, children: node.children });
+    });
+    return root;
+  }
+
+  function renderTree(nodes, parentEl, query) {
+    parentEl.innerHTML = "";
+    if (nodes.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "nav-empty";
+      empty.textContent = query ? "// 暂无匹配天体" : "// 暂无数据";
+      parentEl.appendChild(empty);
+      return;
+    }
+    var ul = document.createElement("ul");
+    nodes.forEach(function (node) {
+      var it = node.item;
+      var match = !query ||
+        it.ident.toLowerCase().indexOf(query) !== -1 ||
+        (it.type && it.type.toLowerCase().indexOf(query) !== -1);
+      var li = document.createElement("li");
+
+      var row = document.createElement("div");
+      row.className = "nav-node__row";
+
+      var toggle = document.createElement("button");
+      toggle.className = "nav-node__toggle" + (node.children.length ? "" : " leaf");
+      toggle.textContent = "▸";
+      toggle.setAttribute("aria-label", "展开 / 折叠");
+
+      var label = document.createElement("span");
+      label.className = "nav-node__label";
+      label.textContent = it.ident;
+
+      var type = document.createElement("span");
+      type.className = "nav-node__type";
+      type.textContent = it.type || "";
+
+      row.appendChild(toggle);
+      row.appendChild(label);
+      row.appendChild(type);
+
+      row.addEventListener("click", function (ev) {
+        if (ev.target === toggle) return;
+        var target = document.getElementById(it.anchor);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          flash(target);
+          setActive(row);
+        }
+      });
+
+      var childWrap = document.createElement("div");
+      if (node.children.length) {
+        toggle.classList.add("is-open");
+        toggle.addEventListener("click", function () {
+          var open = childWrap.style.display !== "none";
+          childWrap.style.display = open ? "none" : "";
+          toggle.classList.toggle("is-open", !open);
+        });
+        renderTree(node.children, childWrap, query);
+      }
+
+      li.appendChild(row);
+      li.appendChild(childWrap);
+
+      /* 搜索时：命中节点及其祖先保留，后代按命中情况展示 */
+      if (!match) {
+        var childHit = childWrap.querySelector(".nav-node__row");
+        if (!childHit) { li.style.display = "none"; }
+      }
+      ul.appendChild(li);
+    });
+    parentEl.appendChild(ul);
+  }
+
+  function setActive(row) {
+    document.querySelectorAll(".nav-node__row.is-active").forEach(function (r) {
+      r.classList.remove("is-active");
+    });
+    row.classList.add("is-active");
+  }
+
+  function flash(el) {
+    el.classList.add("is-flash");
+    setTimeout(function () { el.classList.remove("is-flash"); }, 1200);
+  }
+
+  navSearch.addEventListener("input", function () {
+    var q = navSearch.value.trim().toLowerCase();
+    renderTree(buildTree(NAV_DATA), tree, q);
+  });
+
+  renderTree(buildTree(NAV_DATA), tree, "");
+
+  /* 滚动时高亮当前物体 */
+  var objArticles = Array.prototype.slice.call(document.querySelectorAll(".obj"));
+  if ("IntersectionObserver" in window && objArticles.length) {
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var rows = tree.querySelectorAll(".nav-node__row");
+          rows.forEach(function (r) {
+            if (r.querySelector(".nav-node__label").textContent === en.target.dataset.ident) {
+              setActive(r);
+            }
+          });
+        }
+      });
+    }, { rootMargin: "-20% 0px -70% 0px" });
+    objArticles.forEach(function (a) { obs.observe(a); });
+  }
+
+  /* ---------- 大气 / 海洋成分图表 ---------- */
+  var PALETTE = ["#32F08C", "#60F2BD", "#3EE1A3", "#A0FDE7", "#7FDCAD", "#A9D8CC"];
+
+  function parseComposition(raw) {
+    if (!raw) return [];
+    var lines = String(raw).split(/\r?\n/);
+    var out = [];
+    lines.forEach(function (line) {
+      /* 支持普通小数与科学计数法，如 78、1.25、1.2e-05、3.4E+2 */
+      var m = line.trim().match(/^([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)\s*%\s*(.*)$/);
+      if (m) {
+        out.push({ name: m[2] || "未知", pct: parseFloat(m[1]), pctLabel: m[1] + "%" });
+      } else if (line.trim()) {
+        out.push({ name: line.trim(), pct: null, pctLabel: "—" });
+      }
+    });
+    return out;
+  }
+
+  function renderCompBlock(block) {
+    var tpl = block.querySelector(".comp-raw");
+    var chart = block.querySelector(".comp-chart");
+    var stack = block.querySelector(".comp-stack");
+    if (!tpl || !chart) return;
+    var items = parseComposition(tpl.textContent);
+    if (!items.length) { chart.innerHTML = ""; return; }
+
+    var total = items.reduce(function (s, it) { return s + (it.pct || 0); }, 0);
+
+    /* 顶部堆叠条 */
+    if (stack) {
+      stack.innerHTML = "";
+      items.forEach(function (it, i) {
+        var seg = document.createElement("span");
+        var w = total > 0 ? (it.pct / total * 100) : 0;
+        seg.style.width = w + "%";
+        seg.style.background = PALETTE[i % PALETTE.length];
+        stack.appendChild(seg);
+      });
+    }
+
+    chart.innerHTML = "";
+    items.forEach(function (it, i) {
+      var row = document.createElement("div");
+      row.className = "comp-row";
+
+      var name = document.createElement("div");
+      name.className = "comp-row__name";
+      name.textContent = it.name;
+
+      var track = document.createElement("div");
+      track.className = "comp-row__track";
+      var bar = document.createElement("div");
+      bar.className = "comp-row__bar";
+      bar.style.background = PALETTE[i % PALETTE.length];
+      var pctLabel = it.pctLabel || "—";
+      /* 痕量成分按比例计宽并保留最小可见窄条，避免宽度归零不可见 */
+      var w = it.pct === null ? 0 : Math.min(100, Math.max(it.pct, 1.2));
+      bar.style.width = w + "%";
+      track.appendChild(bar);
+
+      var pct = document.createElement("div");
+      pct.className = "comp-row__pct";
+      pct.textContent = pctLabel;
+
+      row.appendChild(name);
+      row.appendChild(track);
+      row.appendChild(pct);
+      chart.appendChild(row);
+    });
+  }
+
+  document.querySelectorAll(".comp-block").forEach(renderCompBlock);
+
+  /* ---------- 小行星 / 彗星列表搜索 ---------- */
+  var minorTable = document.getElementById("minorTable");
+  var minorSearch = document.getElementById("minorSearch");
+  var minorCount = document.getElementById("minorCount");
+
+  function filterMinor() {
+    if (!minorTable) return;
+    var q = minorSearch.value.trim().toLowerCase();
+    var rows = Array.prototype.slice.call(minorTable.querySelectorAll("tbody tr"));
+    var shown = 0;
+    rows.forEach(function (tr) {
+      var hit = !q || tr.textContent.toLowerCase().indexOf(q) !== -1;
+      tr.classList.toggle("row-hidden", !hit);
+      if (hit) shown++;
+    });
+    if (minorCount) minorCount.textContent = "// " + shown + " / " + rows.length + " 条";
+  }
+  if (minorSearch) minorSearch.addEventListener("input", filterMinor);
+  filterMinor();
+
+  /* ---------- 返回顶部 ---------- */
+  var toTop = document.getElementById("toTop");
+  if (toTop) {
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  /* ---------- Hero 点阵像素云 ---------- */
+  var canvas = document.getElementById("dotCloud");
+  if (canvas) {
+    var ctx = canvas.getContext("2d");
+    function resize() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      draw();
+    }
+    function rand(seed) {
+      var x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+    function draw() {
+      var w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      var gap = 16;
+      var seed = 1;
+      for (var y = 0; y < h; y += gap) {
+        for (var x = 0; x < w; x += gap) {
+          seed++;
+          var r = rand(seed);
+          /* 密度：左侧 / 上部更高，向右下衰减 */
+          var density = 1 - (x / w) * 0.55 - (y / h) * 0.35;
+          if (r > density) continue;
+          var size = 3 + Math.floor(rand(seed + 7) * 2);
+          var green = rand(seed + 13) > 0.55;
+          ctx.fillStyle = green
+            ? "rgba(50,240,140," + (0.18 + rand(seed + 3) * 0.5) + ")"
+            : "rgba(166,170,181," + (0.06 + rand(seed + 5) * 0.12) + ")";
+          ctx.fillRect(x, y, size, size);
+        }
+      }
+    }
+    resize();
+    window.addEventListener("resize", resize);
+  }
+})();
+</script>
+</body>
+</html>
