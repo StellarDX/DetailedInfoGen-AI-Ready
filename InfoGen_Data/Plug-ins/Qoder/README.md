@@ -4,6 +4,8 @@
 >
 > New SpaceEngine Detailed Information Generator with AI
 
+注：本插件本身也是千问写的
+
 InfoGen-Qoder 是 [DetailedInfoGen（InfoGen）](../../../README.md) 为 Qoder 提供的官方 Agent 插件，版本 `26H2`。
 它把 InfoGen 的 MCP 查询工具、全局提示词与数据使用约束打包成一个开箱即用的行星系统扩展设定生成专家：
 基于已导入数据库的天体数据与用户设定文档，生成矿产资源、文明形态、生态圈、宜居度评价、历史沿革等扩展设定。
