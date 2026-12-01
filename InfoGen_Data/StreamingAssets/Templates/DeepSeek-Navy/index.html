@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="generator" content="DeepSeek Harness · Navy Glow · InfoGen Jinja2">
+<title>{{ Title }} · 行星系统档案</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%237aaaff' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%237aaaff' stroke-width='1.2' transform='rotate(-28 16 16)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Fragment+Mono&family=Montserrat:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+{% include "DeepSeek-Navy/parts/tokens.css" %}
+{% include "DeepSeek-Navy/parts/layout.css" %}
+{% include "DeepSeek-Navy/parts/components.css" %}
+</style>
+<script>document.documentElement.classList.add('ds-js');</script>
+</head>
+<body>
+{%- macro cell(V) -%}
+{%- if V is none -%}—{%- elif V is number and V != V -%}—{%- else -%}{{ V }}{%- endif -%}
+{%- endmacro -%}
+
+{#- 概览数据按“数值 / 文本”分组，供 Hero 窗口与系统概览复用 -#}
+{% set SysStats = [] %}
+{% set SysMeta = [] %}
+{% for K, V in SystemInfo.items() %}
+  {% if V is number %}
+    {% set _ = SysStats.append({'Label': K, 'Value': V}) %}
+  {% else %}
+    {% set _ = SysMeta.append({'Label': K, 'Value': V}) %}
+  {% endif %}
+{% endfor %}
+
+<div class="ds-progress" data-progress aria-hidden="true"></div>
+<a class="ds-skip" href="#main">跳到正文</a>
+<noscript><p class="ds-noscript">当前未启用 JavaScript：层级折叠、目录搜索与成分图表不可用，全部文本数据仍可阅读。</p></noscript>
+<div class="ds-scrim" data-scrim hidden></div>
+
+<header class="ds-nav" data-nav>
+  <div class="ds-nav__inner">
+    <a class="ds-brand" href="#top" aria-label="{{ Title }} · 返回顶部">
+      <span class="ds-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="5.2" stroke="currentColor" stroke-width="1.3"/>
+          <ellipse cx="16" cy="16" rx="13" ry="5.4" stroke="currentColor" stroke-width="1" transform="rotate(-28 16 16)" opacity=".55"/>
+          <circle cx="26.4" cy="9.6" r="1.6" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="ds-brand__word">DeepSeek</span>
+      <span class="ds-badge-mono mono">HARNESS</span>
+    </a>
+    <nav class="ds-nav__links" aria-label="页面导航">
+      <a href="#overview" data-navlink="overview">概览</a>
+      <a href="#objects" data-navlink="objects">天体</a>
+      <a href="#minor" data-navlink="minor">小行星</a>
+    </nav>
+    <div class="ds-nav__actions">
+      <button class="ds-nav__ghost" type="button" data-print>打印</button>
+      <button class="ds-iconbtn" type="button" data-sidebar-toggle aria-controls="catalog" aria-expanded="false">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <span>目录</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="ds-hero" id="top">
+    <div class="ds-hero__backdrop" aria-hidden="true">
+      <span class="ds-aurora ds-aurora--a"></span>
+      <span class="ds-aurora ds-aurora--b"></span>
+      <span class="ds-hero__mesh"></span>
+      <span class="ds-stars" data-stars="64"></span>
+    </div>
+    <div class="ds-hero__inner">
+      <div class="ds-hero__copy">
+        <p class="ds-eyebrow mono"><span class="ds-eyebrow__line" aria-hidden="true"></span>DEEPSEEK HARNESS · 行星系统档案</p>
+        <h1 class="ds-hero__title">{{ Title }}</h1>
+        <p class="ds-hero__lede">以深空蓝的静谧容纳一整个行星系统：左侧目录按层级展开所有天体，正文以仪器面板的密度呈现轨道、物理、大气与海洋数据，成分则以图表读取。</p>
+        <div class="ds-hero__chips">
+          <span class="ds-chip"><i aria-hidden="true"></i>{{ Objects|length }} 个天体</span>
+          <span class="ds-chip"><i aria-hidden="true"></i>{{ MinorObjects.Rows|length }} 个小天体</span>
+          {% if SysMeta %}<span class="ds-chip"><i aria-hidden="true"></i>{{ SysMeta[0].Label }} {{ SysMeta[0].Value }}</span>{% endif %}
+          <span class="ds-chip ds-chip--mono mono">JINJA2 · NAVY GLOW</span>
+        </div>
+        <a class="ds-cue" href="#overview">
+          <span class="mono">向下浏览</span>
+          <span class="ds-cue__line" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <aside class="ds-window" aria-hidden="true">
+        <div class="ds-window__bar">
+          <span class="ds-window__lights"><i></i><i></i><i></i></span>
+          <span class="ds-window__label mono">SYSTEM ARCHIVE</span>
+        </div>
+        <div class="ds-window__body">
+          <div class="ds-window__head">
+            <span class="mono">SYSTEM</span>
+            <strong>{{ Title }}</strong>
+          </div>
+          {% if SysMeta %}
+          <div class="ds-window__meta">
+            <span class="mono">{{ SysMeta[0].Label }}</span>
+            <span class="ds-window__metaval">{{ SysMeta[0].Value }}</span>
+          </div>
+          {% endif %}
+          {% if SysStats %}
+          <div class="ds-window__stats">
+            {% for S in SysStats %}{% if loop.index <= 4 %}
+            <div class="ds-window__stat">
+              <span class="mono">{{ S.Label }}</span>
+              <b>{{ "{:,}".format(S.Value|int) }}</b>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+          {% endif %}
+          <div class="ds-window__list">
+            {% for O in Objects %}{% if loop.index <= 5 %}
+            <div class="ds-window__node" style="--depth: {{ O.Depth }}">
+              <span class="mono">{{ "%02d"|format(loop.index) }}</span>
+              <span class="ds-window__name">{{ O.Ident }}</span>
+              <em>{{ O.Type }}</em>
+            </div>
+            {% endif %}{% endfor %}
+          </div>
+          <div class="ds-window__foot mono">DEEPSEEK HARNESS · NAVY GLOW</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="ds-shell">
+    <aside class="ds-sidebar" id="catalog" data-sidebar aria-label="天体目录">
+      <div class="ds-sidebar__chrome">
+        <span class="ds-traffic" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="mono">NAVIGATOR</span>
+        <button type="button" class="ds-sidebar__close" data-sidebar-close aria-label="关闭目录">
+          <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="ds-sidebar__head">
+        <h2 class="ds-sidebar__title">系统目录</h2>
+        <p class="ds-sidebar__hint mono">{{ Objects|length }} 个天体 · 层级索引</p>
+      </div>
+      <div class="ds-search">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input id="treeSearch" type="search" placeholder="搜索天体或类型…" autocomplete="off" spellcheck="false" aria-label="在目录中搜索天体">
+        <kbd class="mono" aria-hidden="true">/</kbd>
+      </div>
+      <div class="ds-tree-tools">
+        <button type="button" class="ds-textbtn" data-tree-expand>展开全部</button>
+        <span class="ds-dotsep" aria-hidden="true">·</span>
+        <button type="button" class="ds-textbtn" data-tree-collapse>折叠全部</button>
+        <span class="ds-tree-count mono" data-tree-count aria-live="polite"></span>
+      </div>
+      <div class="ds-treewrap">
+        <ul class="ds-tree" id="tree">
+          {%- set NavStack = namespace(Parents = []) -%}
+          {%- for O in Objects %}
+            {%- if O.Depth > 0 %}
+              {%- set NavStack.Parents = NavStack.Parents[:O.Depth - 1] %}
+              {%- set NavParent = NavStack.Parents[-1] if NavStack.Parents else '' %}
+            {%- else %}
+              {%- set NavStack.Parents = [] %}
+              {%- set NavParent = '' %}
+            {%- endif %}
+          <li class="ds-node" data-ident="{{ O.Ident }}" data-parent="{{ NavParent }}" data-depth="{{ O.Depth }}" data-type="{{ O.Type }}">
+            <div class="ds-node__row">
+              <a class="ds-node__link" href="#obj-{{ loop.index }}">
+                <span class="ds-node__name">{{ O.Ident }}</span>
+                <span class="ds-node__type">{{ O.Type }}</span>
+              </a>
+            </div>
+          </li>
+            {%- set NavStack.Parents = NavStack.Parents + [O.Ident] %}
+          {%- endfor %}
+        </ul>
+        <p class="ds-tree-empty" data-tree-empty hidden>没有匹配的天体，试试其它关键词。</p>
+      </div>
+      <div class="ds-sidebar__foot mono">DEEPSEEK HARNESS · NAVY GLOW</div>
+    </aside>
+
+    <div class="ds-content">
+      <section class="ds-panel ds-overview" id="overview" data-reveal>
+        <header class="ds-sectionhead">
+          <div>
+            <p class="ds-overline">SYSTEM OVERVIEW</p>
+            <h2 class="ds-h2">系统概览</h2>
+          </div>
+          <p class="ds-sectionhead__note">含 {{ Objects|length }} 个天体条目</p>
+        </header>
+        {% if SysStats %}
+        <div class="ds-stats">
+          {% for S in SysStats %}
+          <div class="ds-stat">
+            <span class="ds-stat__value">{{ "{:,}".format(S.Value|int) }}</span>
+            <span class="ds-stat__label">{{ S.Label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if SysMeta %}
+        <dl class="ds-meta">
+          {% for M in SysMeta %}
+          <div class="ds-meta__item">
+            <dt class="mono">{{ M.Label }}</dt>
+            <dd>{{ M.Value }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+        {% endif %}
+      </section>
+
+      <section class="ds-objects" id="objects" aria-labelledby="objects-title">
+        <header class="ds-sectionhead ds-sectionhead--split">
+          <div>
+            <p class="ds-overline">OBJECT CATALOG</p>
+            <h2 class="ds-h2" id="objects-title">天体档案</h2>
+          </div>
+          <p class="ds-sectionhead__note">按层级深度排列 · 点击左侧目录可定位</p>
+        </header>
+
+        {%- set BodyStack = namespace(Parents = []) -%}
+        {%- for O in Objects %}
+          {%- if O.Depth > 0 %}
+            {%- set BodyStack.Parents = BodyStack.Parents[:O.Depth - 1] %}
+            {%- set BodyParent = BodyStack.Parents[-1] if BodyStack.Parents else '' %}
+          {%- else %}
+            {%- set BodyStack.Parents = [] %}
+            {%- set BodyParent = '' %}
+          {%- endif %}
+          {%- set OIndex = loop.index %}
+        <article class="ds-object" id="obj-{{ OIndex }}" data-name="{{ O.Ident }}" data-parent="{{ BodyParent }}" data-depth="{{ O.Depth }}" data-reveal>
+          <header class="ds-object__head">
+            <span class="ds-object__index mono" aria-hidden="true">{{ "%02d"|format(OIndex) }}</span>
+            <div class="ds-object__id">
+              <h3 class="ds-object__title">{{ O.Ident }}</h3>
+              <p class="ds-object__path" data-path></p>
+            </div>
+            {% if O.Type %}<span class="ds-tag">{{ O.Type }}</span>{% endif %}
+          </header>
+
+          {% if O.Sections %}
+          <div class="ds-object__body">
+            {% for Sec in O.Sections %}
+              {% set SIndex = loop.index %}
+            <section class="ds-block">
+              {% if Sec.Fields is defined %}
+              <div class="ds-block__head">
+                <h4 class="ds-block__title">{{ Sec.Title }}</h4>
+              </div>
+              <div class="ds-kv">
+                {% for K, V in Sec.Fields.items() %}
+                  {% if '%' not in (V|string) %}
+                <div class="ds-kv__item">
+                  <dt>{{ K }}</dt>
+                  <dd>{{ cell(V) }}</dd>
+                </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              {% for K, V in Sec.Fields.items() %}
+                {% if '%' in (V|string) %}
+              <figure class="ds-comp" data-composition="{{ V }}" data-label="{{ K }}">
+                <figcaption class="ds-comp__head">
+                  <span class="ds-comp__title">{{ K }}</span>
+                  <span class="ds-comp__total mono" data-total>—</span>
+                </figcaption>
+                <div class="ds-comp__plot">
+                  <div class="ds-comp__donut" data-donut aria-hidden="true"></div>
+                  <div class="ds-comp__legend" data-legend></div>
+                </div>
+                <pre class="ds-comp__raw">{{ V }}</pre>
+              </figure>
+                {% endif %}
+              {% endfor %}
+
+              {% elif Sec.Rows is defined and Sec.Columns is defined %}
+                {% set RowCount = Sec.Rows|length %}
+                {% set IsOpen = RowCount <= 6 %}
+              <div class="ds-collapse{{ ' is-open' if IsOpen else '' }}">
+                <div class="ds-block__head">
+                  <h4 class="ds-block__title">{{ Sec.Title }}</h4>
+                  <div class="ds-block__tools">
+                    <span class="ds-count mono">{{ RowCount }} 条记录</span>
+                    <button type="button" class="ds-collapse__btn" data-collapse aria-expanded="{{ 'true' if IsOpen else 'false' }}" aria-controls="collapse-{{ OIndex }}-{{ SIndex }}">
+                      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      <span data-collapse-label>{{ '收起列表' if IsOpen else '展开列表' }}</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ds-collapse__body" id="collapse-{{ OIndex }}-{{ SIndex }}">
+                  <div class="ds-collapse__clip">
+                    <div class="ds-tablewrap">
+                      <table class="ds-table">
+                        <caption class="visually-hidden">{{ O.Ident }} · {{ Sec.Title }}</caption>
+                        <thead>
+                          <tr>{% for C in Sec.Columns %}<th scope="col">{{ C }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                          {% for R in Sec.Rows %}
+                          <tr>{% for C in Sec.Columns %}<td>{{ cell(R[C]) }}</td>{% endfor %}</tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {% endif %}
+            </section>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="ds-object__empty">该天体没有可展开的数据条目，其子天体列于左侧目录。</p>
+          {% endif %}
+        </article>
+          {%- set BodyStack.Parents = BodyStack.Parents + [O.Ident] %}
+        {%- endfor %}
+      </section>
+
+      <section class="ds-panel ds-minor" id="minor" data-reveal>
+        <header class="ds-sectionhead ds-sectionhead--split">
+          <div>
+            <p class="ds-overline">MINOR BODIES</p>
+            <h2 class="ds-h2">小行星与彗星</h2>
+          </div>
+          <p class="ds-sectionhead__note">共 {{ MinorObjects.Rows|length }} 个条目</p>
+        </header>
+        {% if MinorObjects.Rows %}
+        <div class="ds-minor__tools">
+          <div class="ds-search ds-search--wide">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="m10.6 10.6 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <input id="minorSearch" type="search" placeholder="按名称、类型或数值筛选…" autocomplete="off" spellcheck="false" aria-label="搜索小行星与彗星">
+          </div>
+          <span class="ds-minor__count mono" data-minor-count aria-live="polite">{{ MinorObjects.Rows|length }} / {{ MinorObjects.Rows|length }}</span>
+        </div>
+        {% if MinorObjects.Columns|length > 6 %}
+        <p class="ds-table-note mono">共 {{ MinorObjects.Columns|length }} 列 · 可横向滚动查看</p>
+        {% endif %}
+        <div class="ds-tablewrap ds-tablewrap--minor">
+          <table class="ds-table ds-table--minor" data-minor-table>
+            <caption class="visually-hidden">小行星与彗星列表</caption>
+            <thead>
+              <tr>{% for C in MinorObjects.Columns %}<th scope="col">{{ C }}</th>{% endfor %}</tr>
+            </thead>
+            <tbody data-minor-body>
+              {% for R in MinorObjects.Rows %}
+              <tr>{% for C in MinorObjects.Columns %}<td>{{ cell(R[C]) }}</td>{% endfor %}</tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <p class="ds-empty" data-minor-empty hidden>没有匹配的条目，换个关键词试试。</p>
+        </div>
+        {% else %}
+        <p class="ds-empty ds-empty--static">此系统中没有收录小行星或彗星。</p>
+        {% endif %}
+      </section>
+
+      <section class="ds-cta" data-reveal>
+        <span class="ds-cta__glow" aria-hidden="true"></span>
+        <span class="ds-cta__mesh" aria-hidden="true"></span>
+        <span class="ds-stars" data-stars="48" aria-hidden="true"></span>
+        <div class="ds-cta__inner">
+          <p class="ds-overline">END OF CATALOG</p>
+          <h2 class="ds-cta__title">抵达星表尽头</h2>
+          <p class="ds-cta__text">从恒星到卫星，这一页容纳了全部层级与数据。左侧目录始终可用，随时可以回到任意天体。</p>
+          <a class="ds-btn ds-btn--solid" href="#top"><span>返回顶部</span><span class="ds-btn__icon" aria-hidden="true">↑</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="ds-footer">
+  <div class="ds-footer__inner">
+    <p class="mono">DEEPSEEK HARNESS · NAVY GLOW</p>
+    <p class="mono">JINJA2 模板 · {{ Objects|length }} 个天体 · {{ MinorObjects.Rows|length }} 个小天体</p>
+  </div>
+</footer>
+
+<script>
+{% include "DeepSeek-Navy/parts/app.js" %}
+</script>
+</body>
+</html>

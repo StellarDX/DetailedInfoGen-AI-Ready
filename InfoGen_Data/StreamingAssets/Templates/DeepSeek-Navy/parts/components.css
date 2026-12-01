@@ -1,0 +1,940 @@
+/* ==========================================================================
+   DeepSeek Harness · Navy Glow — 组件
+   ========================================================================== */
+
+/* —— 面板 —— */
+.ds-panel {
+  min-width: 0;
+  scroll-margin-top: 110px;
+  padding: 32px;
+  border-radius: var(--ds-r-card);
+  background: linear-gradient(180deg, #141416 0%, #101012 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+/* —— 系统概览统计 —— */
+.ds-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.ds-stat {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 20px 18px;
+  border-radius: var(--ds-r-panel);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+}
+
+.ds-stat::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 170, 255, 0.14), transparent 70%);
+}
+
+.ds-stat__value {
+  display: block;
+  color: #fff;
+  font-family: var(--ds-font-display);
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-stat__label {
+  display: block;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+}
+
+.ds-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.ds-meta__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--ds-r-media);
+  background: rgba(122, 170, 255, 0.06);
+  box-shadow: inset 0 0 0 0.5px rgba(122, 170, 255, 0.16);
+}
+
+.ds-meta__item dt {
+  color: rgba(160, 195, 255, 0.8);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+
+.ds-meta__item dd {
+  color: #fff;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— 天体卡片 —— */
+.ds-object {
+  position: relative;
+  min-width: 0;
+  scroll-margin-top: 112px;
+  padding: 30px 32px 34px;
+  border-radius: var(--ds-r-card);
+  background: linear-gradient(180deg, #151517 0%, #111113 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.16);
+  transition: box-shadow var(--ds-t-base), background-color var(--ds-t-base);
+}
+
+.ds-object::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(640px 120px at 18% 0%, rgba(122, 170, 255, 0.1), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ds-ease);
+}
+
+.ds-object:hover::before,
+.ds-object.is-active::before {
+  opacity: 1;
+}
+
+.ds-object.is-active {
+  box-shadow: inset 0 0 0 0.5px rgba(122, 170, 255, 0.3), 0 24px 64px rgba(0, 0, 0, 0.24);
+}
+
+.ds-object__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+}
+
+.ds-object__index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--ds-r-input);
+  background: rgba(122, 170, 255, 0.08);
+  box-shadow: inset 0 0 0 0.5px rgba(122, 170, 255, 0.22);
+  color: var(--ds-accent);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.ds-object__id {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.ds-object__title {
+  color: #fff;
+  font-family: var(--ds-font-display);
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ds-object__path {
+  min-height: 14px;
+  margin-top: 7px;
+  color: rgba(255, 255, 255, 0.42);
+  font-family: var(--ds-font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.ds-object__path:empty {
+  display: none;
+}
+
+.ds-tag {
+  justify-self: end;
+  padding: 6px 12px;
+  border-radius: var(--ds-r-pill);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.ds-object__body {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 26px;
+}
+
+.ds-object__empty {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--ds-r-media);
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 0 0 0.5px var(--ds-hairline);
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 12.5px;
+}
+
+/* —— 数据块 —— */
+.ds-block {
+  min-width: 0;
+}
+
+.ds-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ds-block__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.ds-block__title::before {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--ds-accent), rgba(122, 170, 255, 0));
+}
+
+.ds-count {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.ds-block__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* —— 键值网格 —— */
+.ds-kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0 26px;
+}
+
+.ds-kv:empty {
+  display: none;
+}
+
+.ds-kv__item {
+  padding: 9px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ds-kv__item dt {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.ds-kv__item dd {
+  margin-top: 4px;
+  color: #e7eaee;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  transition: color var(--ds-t-fast);
+}
+
+.ds-kv__item:hover dd {
+  color: #fff;
+}
+
+/* —— 成分图表 —— */
+.ds-comp {
+  margin-top: 20px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+}
+
+.ds-comp__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.ds-comp__title {
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.ds-comp__total {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.ds-comp__plot {
+  display: none;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  gap: 30px;
+}
+
+html.ds-js .ds-comp__plot {
+  display: grid;
+}
+
+html.ds-js .ds-comp__raw {
+  display: none;
+}
+
+html.ds-js .ds-comp.is-failed .ds-comp__plot {
+  display: none;
+}
+
+html.ds-js .ds-comp.is-failed .ds-comp__raw {
+  display: block;
+}
+
+.ds-comp__donut svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ds-comp__raw {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--ds-font-mono);
+  font-size: 11.5px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.ds-donut__seg {
+  transition: opacity var(--ds-t-fast);
+}
+
+.ds-donut__seg:hover {
+  opacity: 0.82;
+}
+
+.ds-donut__pct {
+  fill: #fff;
+  font-family: var(--ds-font-display);
+  font-size: 27px;
+  letter-spacing: -0.02em;
+}
+
+.ds-donut__label {
+  fill: rgba(255, 255, 255, 0.45);
+  font-family: var(--ds-font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+}
+
+.ds-comp__legend {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  max-height: 240px;
+  overflow: hidden;
+}
+
+.ds-legend {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+}
+
+.ds-legend__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.ds-legend__name {
+  overflow: hidden;
+  color: #dfe3e8;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-legend__pct {
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--ds-font-mono);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-legend__track {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.ds-legend__fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1s var(--ds-ease);
+}
+
+/* —— 可折叠块 —— */
+.ds-collapse__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-r-pill);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color var(--ds-t-fast), background-color var(--ds-t-fast), border-color var(--ds-t-fast);
+}
+
+.ds-collapse__btn:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.ds-collapse__btn svg {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.3s var(--ds-ease);
+}
+
+.ds-collapse.is-open > .ds-block__head .ds-collapse__btn svg {
+  transform: rotate(180deg);
+}
+
+.ds-collapse:not(.is-open) > .ds-block__head {
+  margin-bottom: 0;
+}
+
+.ds-collapse__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.42s var(--ds-ease),
+    opacity 0.3s var(--ds-ease);
+}
+
+.ds-collapse.is-open > .ds-collapse__body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.ds-collapse__clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* —— 表格 —— */
+.ds-tablewrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: var(--ds-r-media);
+}
+
+.ds-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.ds-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #141416;
+  color: rgba(255, 255, 255, 0.52);
+  font-family: var(--ds-font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ds-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #d7dbdf;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ds-table tbody tr {
+  transition: background-color var(--ds-t-fast);
+}
+
+.ds-table tbody tr:hover {
+  background: rgba(122, 170, 255, 0.05);
+}
+
+.ds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ds-table td:first-child {
+  color: #fff;
+  font-weight: 500;
+}
+
+.ds-table--minor td {
+  font-size: 12.5px;
+}
+
+.ds-tablewrap--minor {
+  max-height: 620px;
+  overflow: auto;
+}
+
+/* —— 小行星工具条 —— */
+.ds-minor__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ds-minor__count {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.ds-table-note {
+  margin: -6px 0 12px;
+  color: rgba(255, 255, 255, 0.28);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+/* —— 搜索框 —— */
+.ds-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ds-search svg {
+  position: absolute;
+  left: 12px;
+  width: 14px;
+  height: 14px;
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.ds-search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 38px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--ds-r-input);
+  background: rgba(44, 44, 46, 0.32);
+  color: #fff;
+  font-size: 13px;
+  transition: border-color var(--ds-t-fast), background-color var(--ds-t-fast), box-shadow var(--ds-t-fast);
+}
+
+.ds-search input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.ds-search input:focus {
+  border-color: rgba(122, 170, 255, 0.55);
+  background: rgba(44, 44, 46, 0.6);
+  box-shadow: 0 0 0 3px rgba(122, 170, 255, 0.12);
+  outline: none;
+}
+
+.ds-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ds-search kbd {
+  position: absolute;
+  right: 10px;
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 0.35);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.ds-search--wide {
+  flex: 1 1 320px;
+  max-width: 440px;
+}
+
+.ds-sidebar .ds-search {
+  margin: 14px 14px 0;
+}
+
+/* —— 目录工具条 —— */
+.ds-tree-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 6px;
+}
+
+.ds-textbtn {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color var(--ds-t-fast);
+}
+
+.ds-textbtn:hover {
+  color: var(--ds-accent);
+}
+
+.ds-dotsep {
+  color: rgba(255, 255, 255, 0.18);
+  font-size: 10px;
+}
+
+.ds-tree-count {
+  margin-left: auto;
+  color: rgba(122, 170, 255, 0.7);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+/* —— 层级目录 —— */
+.ds-treewrap {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ds-tree {
+  font-size: 13px;
+}
+
+.ds-tree ul {
+  margin-left: 9px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ds-node__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 8px 2px 2px;
+  border-radius: var(--ds-r-xs);
+  transition: background-color 0.18s, box-shadow 0.18s;
+}
+
+.ds-node__row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.ds-node__toggle,
+.ds-node__leaf {
+  display: grid;
+  flex: 0 0 20px;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.ds-node__toggle {
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: color var(--ds-t-fast), background-color var(--ds-t-fast);
+}
+
+.ds-node__toggle:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.ds-node__toggle svg {
+  width: 10px;
+  height: 10px;
+  transition: transform 0.28s var(--ds-ease);
+}
+
+.ds-node.is-collapsed > .ds-node__row .ds-node__toggle svg {
+  transform: rotate(-90deg);
+}
+
+.ds-node__leaf::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ds-node__link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 2px;
+  color: var(--ds-body);
+}
+
+.ds-node__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-node__type {
+  overflow: hidden;
+  max-width: 44%;
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-node.is-active > .ds-node__row {
+  background: rgba(122, 170, 255, 0.1);
+  box-shadow: inset 2px 0 0 var(--ds-accent);
+}
+
+.ds-node.is-active .ds-node__name {
+  color: #fff;
+}
+
+.ds-node.is-active .ds-node__type {
+  color: rgba(122, 170, 255, 0.7);
+}
+
+.ds-node.is-collapsed > ul {
+  display: none;
+}
+
+.ds-tree mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: rgba(122, 170, 255, 0.3);
+  color: #fff;
+}
+
+.ds-tree-empty {
+  padding: 16px 8px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 12px;
+}
+
+/* 无 JS 时的层级缩进 */
+.ds-tree:not(.is-built) .ds-node[data-depth="1"] > .ds-node__row { padding-left: 18px; }
+.ds-tree:not(.is-built) .ds-node[data-depth="2"] > .ds-node__row { padding-left: 34px; }
+.ds-tree:not(.is-built) .ds-node[data-depth="3"] > .ds-node__row { padding-left: 50px; }
+.ds-tree:not(.is-built) .ds-node[data-depth="4"] > .ds-node__row { padding-left: 66px; }
+.ds-tree:not(.is-built) .ds-node[data-depth="5"] > .ds-node__row { padding-left: 82px; }
+.ds-tree:not(.is-built) .ds-node[data-depth="6"] > .ds-node__row { padding-left: 98px; }
+
+/* —— 按钮 —— */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--ds-r-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--ds-t-fast), box-shadow var(--ds-t-fast), background-color var(--ds-t-fast), color var(--ds-t-fast);
+}
+
+.ds-btn--solid {
+  background: #fff;
+  color: #0f0f0f;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.ds-btn--solid:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px rgba(122, 170, 255, 0.22), 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+
+.ds-btn__icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(15, 15, 15, 0.08);
+  font-size: 11px;
+}
+
+/* —— 空状态 —— */
+.ds-empty {
+  padding: 32px 16px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ds-empty--static {
+  margin-top: 8px;
+  border-radius: var(--ds-r-media);
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 0 0 0.5px var(--ds-hairline);
+}
+
+/* ==========================================================================
+   组件响应式
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .ds-panel {
+    padding: 22px;
+  }
+
+  .ds-object {
+    padding: 22px 20px 26px;
+  }
+
+  .ds-object__head {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .ds-tag {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-left: 52px;
+  }
+
+  .ds-object__body {
+    gap: 26px;
+    margin-top: 22px;
+  }
+
+  .ds-kv {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0 20px;
+  }
+
+  .ds-comp {
+    padding: 16px;
+  }
+
+  .ds-comp__plot {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 18px;
+  }
+
+  .ds-comp__donut {
+    width: min(200px, 62vw);
+  }
+
+  .ds-comp__legend {
+    width: 100%;
+  }
+
+  .ds-legend__name {
+    white-space: normal;
+  }
+
+  .ds-minor__count {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .ds-table {
+    min-width: 560px;
+  }
+
+  .ds-tablewrap--minor {
+    max-height: 520px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ds-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ds-stat {
+    padding: 16px;
+  }
+
+  .ds-stat__value {
+    font-size: 30px;
+  }
+}
