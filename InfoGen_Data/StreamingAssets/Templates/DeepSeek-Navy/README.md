@@ -3,6 +3,10 @@
 InfoGen 的 Jinja2 行星系统档案模板，按《DeepSeek Harness Navy Glow》设计语言实现：
 深空蓝渐变 × 发丝级暗面 × 液态玻璃。输出单文件 HTML，零构建、零第三方脚本。
 
+源网页：[Design Prompts](https://www.deepseek.com/harness/)\
+模板提示词来源：[骆谦实. Beautiful Web Template/Flat](https://github.com/luoqianshi/beautiful_web_template)\
+使用模型：DeepSeek-V4.1-Flash (DeepSeek Harness)
+
 ## 使用
 
 ```bash
