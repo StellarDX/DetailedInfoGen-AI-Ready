@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "InfoGen": {
+      "type": "http",
+      "url": "http://localhost:8000/mcp"
+    }
+  }
+}

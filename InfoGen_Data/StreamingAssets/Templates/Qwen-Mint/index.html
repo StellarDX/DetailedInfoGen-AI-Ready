@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ Title }} · 行星系统档案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>{% include "Qwen-Mint/style.css" %}</style>
+</head>
+<body>
+{% import "Qwen-Mint/macros.html" as m %}
+{#- 由 DFS 扁平列表重建层级树：父节点 = 前方最近且深度更小的天体 -#}
+{% set parents = {} %}
+{% set children = {} %}
+{% set roots = [] %}
+{% for o in Objects %}
+{% set i = loop.index0 %}
+{% set ns = namespace(p=-1) %}
+{% for j in range(i - 1, -1, -1) %}
+{% if ns.p == -1 and Objects[j].Depth < o.Depth %}
+{% set ns.p = j %}
+{% endif %}
+{% endfor %}
+{% if ns.p == -1 %}
+{% set _ = roots.append(i) %}
+{% else %}
+{% set _ = parents.update({i: ns.p}) %}
+{% set _ = children.setdefault(ns.p, []).append(i) %}
+{% endif %}
+{% endfor %}
+{% set ident_map = {} %}
+{% for o in Objects %}
+{% set _ = ident_map.update({o.Ident: loop.index0}) %}
+{% endfor %}
+{% set atmo_palette = ["#255a41", "#80c776", "#42643e", "#9fc98f", "#b3dfe9", "#cdecc8", "#636261", "#dad9d8", "#5e8c6a", "#a9b8a5"] %}
+{% set ocean_palette = ["#2b6777", "#52a3b3", "#80c776", "#b3dfe9", "#255a41", "#a9c4b5", "#636261", "#dad9d8", "#42643e", "#cdecc8"] %}
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="backdrop" id="backdrop" aria-hidden="true"></div>
+<aside class="sidebar" id="sidebar">
+<div class="side-head">
+<a class="brand" href="#overview" title="{{ MainID }}">
+<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#255a41" stroke-width="2"></circle><path d="M14 20 C 9 16, 9 10, 14 7 C 19 10, 19 16, 14 20 Z" fill="#80c776"></path><path d="M14 20 V 9" stroke="#255a41" stroke-width="1.4" fill="none"></path></svg>
+<span class="brand-name">{{ MainID }}</span>
+</a>
+<p class="side-sub">行星系统档案</p>
+</div>
+<div class="side-search">
+<div class="search-box">
+<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+<input id="nav-search" type="search" placeholder="搜索天体名称或类型…" aria-label="搜索天体导航" autocomplete="off">
+</div>
+</div>
+<div class="side-tools">
+<span class="side-status" id="nav-status">共 {{ Objects | length }} 个天体</span>
+<span class="side-actions">
+<button type="button" id="expand-all">全部展开</button>
+<button type="button" id="collapse-all">全部收起</button>
+</span>
+</div>
+<nav class="side-nav" id="side-nav" aria-label="天体层级导航">
+<a class="nav-static" href="#overview"><span>系统概览</span></a>
+{% if roots %}
+{{ m.nav_branch(roots, Objects, children) }}
+{% else %}
+<p class="empty-note side-empty">暂无天体数据</p>
+{% endif %}
+<a class="nav-static" href="#minor-objects"><span>小行星列表</span><span class="badge">{{ MinorObjects.Rows | length }}</span></a>
+</nav>
+<div class="side-foot">由 InfoGen 生成 · Qwen-Mint</div>
+</aside>
+<main class="main" id="main">
+<header class="topbar">
+<button type="button" class="icon-btn" id="nav-burger" aria-label="打开或关闭导航" aria-expanded="false">
+<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4 H14 M2 8 H14 M2 12 H14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+</button>
+<div class="crumb">
+<span class="crumb-sys" title="{{ MainID }}">{{ MainID }}</span>
+<span class="crumb-sep" aria-hidden="true">/</span>
+<span class="crumb-current" id="crumb-current">系统概览</span>
+</div>
+<button type="button" class="btn btn-ghost btn-sm js-top">回到顶部</button>
+</header>
+<div class="container">
+<section class="hero" id="overview">
+<div class="hero-text">
+<div class="hero-left">
+<span class="badge hero-eyebrow"><i class="dot" aria-hidden="true"></i>行星系统 · 数据档案</span>
+<h1>{{ MainID }}</h1>
+</div>
+<p class="hero-aside">本档案收录 {{ Objects | length }} 个主要天体与 {{ MinorObjects.Rows | length }} 个小天体，按引力层级自顶向下组织。点击左侧导航可快速定位。</p>
+</div>
+<div class="stage">
+<div class="stage-bg" aria-hidden="true"><span class="stage-ring"></span><span class="stage-dot d1"></span><span class="stage-dot d2"></span><span class="stage-dot d3"></span></div>
+<div class="overview-card">
+<div class="overview-head">
+<h2>系统概览</h2>
+<div class="dotmatrix" aria-hidden="true">
+{% for r in range(5) %}{% for c in range(16) %}<i style="opacity: {{ (((r * 16 + c) * 37) % 17) / 17 * 0.75 + 0.15 }}"></i>{% endfor %}{% endfor %}
+</div>
+</div>
+{% if SystemInfo %}
+<div class="stat-grid">
+{% for k, v in SystemInfo.items() %}
+<div class="stat-tile">
+{% if v is number %}
+<span class="stat-num">{{ v }}</span>
+{% else %}
+<span class="stat-text">{{ v if v == v else "—" }}</span>
+{% endif %}
+<span class="stat-label">{{ k }}</span>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p class="empty-note">暂无系统统计信息。</p>
+{% endif %}
+</div>
+</div>
+</section>
+<section class="objects-section" aria-label="物体列表">
+<div class="section-head">
+<h2>物体列表</h2>
+<span class="badge">{{ Objects | length }} 个</span>
+<span class="section-note">按系统层级排序</span>
+</div>
+{% for o in Objects %}
+{% set i = loop.index0 %}
+<article class="object-card reveal" id="obj-{{ i }}" data-name="{{ o.Ident }}">
+<header class="obj-head">
+<span class="obj-index">{{ "%02d" | format(i + 1) }}</span>
+<div class="obj-title">
+<h2>{{ o.Ident }}<a class="anchor" href="#obj-{{ i }}" aria-label="{{ o.Ident }} 的定位锚点">#</a></h2>
+<div class="obj-meta">
+{% if o.Type %}<span class="badge">{{ o.Type }}</span>{% endif %}
+{% if i in parents %}
+<span class="obj-parent">隶属于 <a class="obj-ref" href="#obj-{{ parents[i] }}">{{ Objects[parents[i]].Ident }}</a></span>
+{% endif %}
+</div>
+</div>
+</header>
+{% for sec in o.Sections %}
+{% if sec.Title == LOC("大气") or sec.Title == LOC("海洋") %}
+{% set is_atmo = sec.Title == LOC("大气") %}
+{% set comp_key = LOC("大气成分") if is_atmo else LOC("海洋成分") %}
+{% set stat_key = LOC("大气压强") if is_atmo else LOC("海洋深度") %}
+{% set palette = atmo_palette if is_atmo else ocean_palette %}
+{% set rest = {} %}
+{% for k, v in sec.Fields.items() %}
+{% if k != comp_key and k != stat_key %}
+{% set _ = rest.update({k: v}) %}
+{% endif %}
+{% endfor %}
+<section class="obj-section">
+<h3>{{ sec.Title }}</h3>
+<div class="env-head">
+{% if stat_key in sec.Fields %}
+<span class="env-stat"><span class="env-stat-label">{{ stat_key }}</span><strong>{{ m.value(sec.Fields[stat_key], ident_map) }}</strong></span>
+{% endif %}
+{% if sec.Fields.get(comp_key) %}
+<span class="env-note">成分按体积占比绘制</span>
+{% endif %}
+</div>
+{{ m.composition(sec.Fields.get(comp_key, ""), palette, sec.Title ~ "成分体积占比图") }}
+{% if rest %}
+{{ m.fields_grid(rest, ident_map) }}
+{% endif %}
+</section>
+{% elif sec.Title == LOC("卫星列表") %}
+<details class="collapse">
+<summary>
+<span class="collapse-icon" aria-hidden="true"><svg viewBox="0 0 10 10" width="10" height="10"><path d="M5 1 V9 M1 5 H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
+<span class="collapse-title">{{ sec.Title }}</span>
+<span class="badge">{{ (sec.Rows | length) if sec.Rows is defined else 1 }} 个</span>
+<span class="collapse-hint">展开查看子天体参数</span>
+</summary>
+<div class="collapse-body">
+{% if sec.Columns is defined %}
+{{ m.data_table(sec.Columns, sec.Rows, ident_map, LOC("卫星名")) }}
+{% else %}
+{{ m.fields_grid(sec.Fields, ident_map) }}
+{% endif %}
+</div>
+</details>
+{% elif sec.Fields is defined %}
+<section class="obj-section">
+<h3>{{ sec.Title }}</h3>
+{{ m.fields_grid(sec.Fields, ident_map) }}
+</section>
+{% elif sec.Columns is defined %}
+<section class="obj-section">
+<h3>{{ sec.Title }}</h3>
+{{ m.data_table(sec.Columns, sec.Rows, ident_map) }}
+</section>
+{% endif %}
+{% endfor %}
+{% if not o.Sections %}
+<p class="empty-note">该物体暂无详细数据。</p>
+{% endif %}
+</article>
+{% endfor %}
+{% if not Objects %}
+<p class="empty-note">暂无天体数据。</p>
+{% endif %}
+</section>
+<section class="minor-section" id="minor-objects" aria-label="小行星列表">
+<div class="section-head">
+<h2>小行星列表</h2>
+<span class="badge">{{ MinorObjects.Rows | length }} 条</span>
+</div>
+<div class="object-card minor-card reveal">
+{% if MinorObjects.Rows %}
+<div class="minor-head">
+<p class="minor-note">小天体记录按导出设置排序，支持名称与参数检索。</p>
+<div class="search-box minor-search-box">
+<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M11 11 L14.5 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+<input id="minor-search" type="search" placeholder="搜索小行星或彗星…" aria-label="搜索小行星列表" autocomplete="off">
+</div>
+</div>
+<div class="minor-meta"><span id="minor-count">共 {{ MinorObjects.Rows | length }} 条</span></div>
+<div class="table-wrap minor-table">
+<table>
+<thead>
+<tr>{% for c in MinorObjects.Columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr>
+</thead>
+<tbody id="minor-body">
+{% for row in MinorObjects.Rows %}
+<tr>
+{% for c in MinorObjects.Columns %}
+<td{% if c == LOC("小行星/彗星") %} class="cell-name"{% endif %}>{{ m.value(row.get(c), ident_map) }}</td>
+{% endfor %}
+</tr>
+{% endfor %}
+<tr id="minor-empty" class="minor-empty" hidden><td colspan="{{ MinorObjects.Columns | length }}">没有匹配的记录</td></tr>
+</tbody>
+</table>
+</div>
+{% else %}
+<p class="empty-note">本系统暂无小行星或彗星记录。</p>
+{% endif %}
+</div>
+</section>
+<footer class="footer">
+<div class="foot-text">
+<p>本文档由 InfoGen 自动生成 · 模板 Qwen-Mint（薄荷绿园）</p>
+<p>收录 {{ Objects | length }} 个主要天体 · {{ MinorObjects.Rows | length }} 个小天体</p>
+</div>
+<button type="button" class="btn btn-ghost btn-sm js-top">回到顶部 ↑</button>
+</footer>
+</div>
+</main>
+<script>{% include "Qwen-Mint/app.js" %}</script>
+</body>
+</html>

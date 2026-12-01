@@ -1,0 +1,126 @@
+{#- Qwen-Mint（薄荷绿园）通用渲染宏 -#}
+
+{# 化学式数字转下标，如 CO2 -> CO₂ #}
+{% macro formula(name) %}
+{% set ns = namespace(s=name) %}
+{% for d in "0123456789" %}
+{% set ns.s = ns.s | replace(d, "₀₁₂₃₄₅₆₇₈₉"[loop.index0]) %}
+{% endfor %}
+{{ ns.s }}
+{% endmacro %}
+
+{# 安全取值：NaN/None/空串显示占位符；恰好等于某天体 Ident 的值渲染为定位链接 #}
+{% macro value(v, ident_map) %}
+{% if v is none or v != v or v == "" %}<span class="na">—</span>
+{% elif v is string and v in ident_map %}<a class="obj-ref" href="#obj-{{ ident_map[v] }}">{{ v }}</a>
+{% else %}{{ v }}{% endif %}
+{% endmacro %}
+
+{# 单行数据 -> 键值栅格 #}
+{% macro fields_grid(Fields, ident_map, skip=[]) %}
+<dl class="fields">
+{% for k, v in Fields.items() %}
+{% if k not in skip %}
+<div class="field">
+<dt>{{ k }}</dt>
+<dd>{{ value(v, ident_map) }}</dd>
+</div>
+{% endif %}
+{% endfor %}
+</dl>
+{% endmacro %}
+
+{# 多行数据 -> 表格 #}
+{% macro data_table(Columns, Rows, ident_map, name_col=None) %}
+<div class="table-wrap">
+<table>
+<thead>
+<tr>{% for c in Columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr>
+</thead>
+<tbody>
+{% for row in Rows %}
+<tr>
+{% for c in Columns %}
+<td{% if c == name_col %} class="cell-name"{% endif %}>{{ value(row.get(c), ident_map) }}</td>
+{% endfor %}
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{# 成分文本（"12.5% N2" 每行一条）-> 环形图 + 图例条形 #}
+{% macro composition(text, palette, label) %}
+{% set items = [] %}
+{% for line in text.split("\n") %}
+{% set t = line.strip() %}
+{% if t and "% " in t %}
+{% set parts = t.split("% ", 1) %}
+{% set _ = items.append({"name": parts[1].strip(), "pct": parts[0] | float, "label": parts[0]}) %}
+{% endif %}
+{% endfor %}
+{% if items %}
+{% set ns = namespace(cum=0.0, maxp=0.0, top=items[0]) %}
+{% for it in items %}
+{% if it.pct > ns.maxp %}
+{% set ns.maxp = it.pct %}
+{% set ns.top = it %}
+{% endif %}
+{% endfor %}
+<div class="chart">
+<div class="chart-donut">
+<svg viewBox="0 0 42 42" role="img" aria-label="{{ label }}">
+<circle cx="21" cy="21" r="15.9155" fill="none" stroke="#efefef" stroke-width="5.5"></circle>
+{% for it in items %}
+{% if it.pct > 0 %}
+{% set g = 0.7 if it.pct > 1.5 else 0 %}
+<circle class="donut-slice" cx="21" cy="21" r="15.9155" fill="none" stroke="{{ palette[loop.index0 % (palette | length)] }}" stroke-width="5.5" stroke-dasharray="{{ it.pct - g }} {{ 100 - it.pct + g }}" stroke-dashoffset="{{ (125 - ns.cum) % 100 }}"><title>{{ it.name }}：{{ it.label }}%</title></circle>
+{% endif %}
+{% set ns.cum = ns.cum + it.pct %}
+{% endfor %}
+<text class="donut-name" x="21" y="19.9">{{ formula(ns.top.name) }}</text>
+<text class="donut-pct" x="21" y="25.3">{{ ns.top.label }}%</text>
+</svg>
+</div>
+<ul class="chart-legend">
+{% for it in items %}
+<li>
+<span class="swatch" style="background: {{ palette[loop.index0 % (palette | length)] }}"></span>
+<span class="legend-name">{{ formula(it.name) }}</span>
+<span class="legend-bar"><i style="width: {{ (it.pct / ns.maxp * 100) if ns.maxp > 0 else 0 }}%; background: {{ palette[loop.index0 % (palette | length)] }}"></i></span>
+<span class="legend-pct">{{ it.label }}%</span>
+</li>
+{% endfor %}
+</ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{# 侧边栏层级树（递归）；深度 >= 2 的分支默认折叠 #}
+{% macro nav_branch(idxs, Objects, children) %}
+<ul class="nav-list">
+{% for i in idxs %}
+{% set o = Objects[i] %}
+{% set kids = children.get(i, []) %}
+<li class="nav-item{% if kids and o.Depth >= 2 %} collapsed{% endif %}" data-depth="{{ o.Depth }}">
+<div class="nav-row">
+{% if kids %}
+<button type="button" class="nav-toggle" aria-expanded="{{ 'false' if o.Depth >= 2 else 'true' }}" aria-label="展开或折叠 {{ o.Ident }} 的子天体">
+<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+{% else %}
+<span class="nav-leaf" aria-hidden="true"></span>
+{% endif %}
+<a class="nav-link" href="#obj-{{ i }}" data-search="{{ (o.Ident ~ ' ' ~ o.Type) | lower }}">
+<span class="nav-name">{{ o.Ident }}</span>
+{% if o.Type %}<span class="nav-type">{{ o.Type }}</span>{% endif %}
+</a>
+</div>
+{% if kids %}
+{{ nav_branch(kids, Objects, children) }}
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+{% endmacro %}
