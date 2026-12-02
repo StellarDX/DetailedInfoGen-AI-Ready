@@ -1,0 +1,250 @@
+<script>
+(() => {
+  'use strict';
+
+  const body = document.body;
+  const normalize = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase('zh-CN').trim();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mobileLayout = window.matchMedia('(max-width: 1100px)');
+  const sidebar = document.querySelector('[data-sidebar]');
+  const menuButton = document.querySelector('[data-menu-toggle]');
+  const closeButton = document.querySelector('[data-menu-close]');
+  const navBackdrop = document.querySelector('[data-nav-backdrop]');
+
+  const focusMenuButton = () => menuButton?.focus({ preventScroll: true });
+
+  const setNavigation = (open, restoreFocus = true) => {
+    if (!sidebar || !menuButton || !navBackdrop) return;
+    if (!mobileLayout.matches) {
+      body.classList.remove('nav-open');
+      menuButton.setAttribute('aria-expanded', 'false');
+      navBackdrop.hidden = true;
+      sidebar.removeAttribute('inert');
+      sidebar.removeAttribute('aria-hidden');
+      return;
+    }
+    body.classList.toggle('nav-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    navBackdrop.hidden = !open;
+    if (open) {
+      sidebar.removeAttribute('inert');
+      sidebar.setAttribute('aria-hidden', 'false');
+      closeButton?.focus({ preventScroll: true });
+    } else {
+      if (restoreFocus || sidebar.contains(document.activeElement)) focusMenuButton();
+      sidebar.setAttribute('inert', '');
+      sidebar.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  menuButton?.addEventListener('click', () => setNavigation(true));
+  closeButton?.addEventListener('click', () => setNavigation(false));
+  navBackdrop?.addEventListener('click', () => setNavigation(false));
+  const syncNavigation = () => setNavigation(false, false);
+  if (typeof mobileLayout.addEventListener === 'function') mobileLayout.addEventListener('change', syncNavigation);
+  else mobileLayout.addListener(syncNavigation);
+  syncNavigation();
+
+  document.addEventListener('keydown', event => {
+    if (!mobileLayout.matches || !body.classList.contains('nav-open') || !sidebar) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setNavigation(false);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'))
+      .filter(element => !element.hidden && element.getClientRects().length > 0);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  const tree = document.querySelector('[data-system-tree]');
+  const treeSearch = document.querySelector('[data-tree-search]');
+  const treeClear = document.querySelector('[data-tree-clear]');
+  const treeCount = document.querySelector('[data-tree-count]');
+  const treeEmpty = document.querySelector('[data-tree-empty]');
+  const treeNodes = tree ? Array.from(tree.querySelectorAll('[data-tree-node]')) : [];
+  let treeVisibility = { matches: new Set(), visible: new Set(), query: '' };
+
+  const calculateTreeVisibility = query => {
+    const matches = new Set();
+    const visible = new Set();
+    const ancestors = [];
+    treeNodes.forEach((node, index) => {
+      const depth = Number(node.dataset.depth || 0);
+      while (ancestors.length > 0 && ancestors[ancestors.length - 1].depth >= depth) ancestors.pop();
+      if (!query || normalize(node.dataset.search).includes(query)) {
+        matches.add(index);
+        visible.add(index);
+        ancestors.forEach(ancestor => visible.add(ancestor.index));
+      }
+      ancestors.push({ depth, index });
+    });
+    return { matches, visible, query };
+  };
+
+  const updateTree = () => {
+    if (!tree) return;
+    const query = normalize(treeSearch?.value);
+    treeVisibility = calculateTreeVisibility(query);
+    const collapsedAncestors = [];
+    treeNodes.forEach((node, index) => {
+      const depth = Number(node.dataset.depth || 0);
+      while (collapsedAncestors.length > 0 && collapsedAncestors[collapsedAncestors.length - 1] >= depth) collapsedAncestors.pop();
+      const hiddenByAncestor = collapsedAncestors.length > 0;
+      node.hidden = query ? !treeVisibility.visible.has(index) : hiddenByAncestor;
+      node.classList.toggle('is-search-context', Boolean(query) && !treeVisibility.matches.has(index));
+      const toggle = node.querySelector('[data-tree-toggle]');
+      if (toggle) {
+        toggle.disabled = Boolean(query);
+        const expanded = query || node.dataset.collapsed !== 'true';
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.setAttribute('aria-label', `${expanded ? '折叠' : '展开'} ${node.dataset.name} 的子天体`);
+        if (!query && node.dataset.collapsed === 'true') collapsedAncestors.push(depth);
+      }
+    });
+    if (treeCount) treeCount.textContent = String(query ? treeVisibility.matches.size : treeNodes.length);
+    if (treeEmpty) treeEmpty.hidden = !query || treeVisibility.matches.size > 0;
+    if (treeClear) treeClear.hidden = !treeSearch?.value;
+  };
+
+  treeNodes.forEach(node => {
+    node.dataset.collapsed = 'false';
+    node.querySelector('[data-tree-toggle]')?.addEventListener('click', () => {
+      node.dataset.collapsed = String(node.dataset.collapsed !== 'true');
+      updateTree();
+    });
+  });
+  treeSearch?.addEventListener('input', updateTree);
+  treeSearch?.addEventListener('search', updateTree);
+  treeClear?.addEventListener('click', () => {
+    if (!treeSearch) return;
+    treeSearch.value = '';
+    updateTree();
+    treeSearch.focus();
+  });
+  updateTree();
+
+  const objectLinks = Array.from(document.querySelectorAll('[data-object-link]'));
+  const setActiveObject = id => {
+    objectLinks.forEach(link => {
+      if (link.dataset.objectLink === id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  };
+  objectLinks.forEach(link => link.addEventListener('click', () => {
+    setActiveObject(link.dataset.objectLink);
+    if (mobileLayout.matches) setNavigation(false, false);
+  }));
+
+  const minorSearch = document.querySelector('[data-minor-search]');
+  const minorClear = document.querySelector('[data-minor-clear]');
+  const minorCount = document.querySelector('[data-minor-count]');
+  const minorEmpty = document.querySelector('[data-minor-empty]');
+  const minorRows = Array.from(document.querySelectorAll('[data-minor-row]'));
+  const filterMinorObjects = () => {
+    const query = normalize(minorSearch?.value);
+    let visible = 0;
+    minorRows.forEach(row => {
+      const match = !query || normalize(row.textContent).includes(query);
+      row.hidden = !match;
+      if (match) visible += 1;
+    });
+    if (minorCount) minorCount.textContent = String(visible);
+    if (minorEmpty) minorEmpty.hidden = visible > 0;
+    if (minorClear) minorClear.hidden = !minorSearch?.value;
+  };
+  minorSearch?.addEventListener('input', filterMinorObjects);
+  minorSearch?.addEventListener('search', filterMinorObjects);
+  minorClear?.addEventListener('click', () => {
+    if (!minorSearch) return;
+    minorSearch.value = '';
+    filterMinorObjects();
+    minorSearch.focus();
+  });
+  filterMinorObjects();
+
+  const header = document.querySelector('[data-header]');
+  let scrollFrame = 0;
+  const updateHeader = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 16);
+    scrollFrame = 0;
+  };
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateHeader);
+  }, { passive: true });
+  updateHeader();
+
+  const scenes = Array.from(document.querySelectorAll('[data-scene]'));
+  const sectionLinks = Array.from(document.querySelectorAll('[data-section-link]'));
+  if ('IntersectionObserver' in window) {
+    const sceneObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        entry.target.classList.toggle('is-visible', entry.isIntersecting);
+        if (entry.isIntersecting) {
+          sectionLinks.forEach(link => {
+            if (link.dataset.sectionLink === entry.target.id) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        }
+      });
+    }, { rootMargin: '-24% 0px -52% 0px', threshold: 0 });
+    scenes.forEach(scene => sceneObserver.observe(scene));
+    document.getElementById('overview')?.classList.add('is-visible');
+    document.documentElement.classList.add('has-observers');
+
+    const objectObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActiveObject(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -66% 0px', threshold: 0 });
+    document.querySelectorAll('[data-object-entry]').forEach(object => objectObserver.observe(object));
+  } else {
+    scenes.forEach(scene => scene.classList.add('is-visible'));
+  }
+
+  const syncPageVisibility = () => body.classList.toggle('page-hidden', document.hidden);
+  document.addEventListener('visibilitychange', syncPageVisibility);
+  syncPageVisibility();
+
+  const cosmicBackdrop = document.querySelector('[data-cosmic-backdrop]');
+  const precisePointer = window.matchMedia('(pointer: fine)');
+  let pointerFrame = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  const paintParallax = () => {
+    cosmicBackdrop?.style.setProperty('--parallax-x', `${pointerX.toFixed(2)}px`);
+    cosmicBackdrop?.style.setProperty('--parallax-y', `${pointerY.toFixed(2)}px`);
+    pointerFrame = 0;
+  };
+  const scheduleParallax = () => {
+    if (!pointerFrame) pointerFrame = window.requestAnimationFrame(paintParallax);
+  };
+  const resetParallax = () => {
+    pointerX = 0;
+    pointerY = 0;
+    scheduleParallax();
+  };
+  window.addEventListener('pointermove', event => {
+    if (!precisePointer.matches || reducedMotion.matches || !cosmicBackdrop) return;
+    pointerX = (event.clientX / window.innerWidth - .5) * 24;
+    pointerY = (event.clientY / window.innerHeight - .5) * 24;
+    scheduleParallax();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', resetParallax);
+  const handleMotionPreference = () => {
+    if (reducedMotion.matches) resetParallax();
+  };
+  if (typeof reducedMotion.addEventListener === 'function') reducedMotion.addEventListener('change', handleMotionPreference);
+  else reducedMotion.addListener(handleMotionPreference);
+})();
+</script>

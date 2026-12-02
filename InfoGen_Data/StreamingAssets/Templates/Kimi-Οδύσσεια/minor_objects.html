@@ -1,0 +1,44 @@
+<section id="minor-objects" class="scene minor-scene" data-scene="minor-objects" aria-labelledby="minor-title">
+  <div class="minor-intro reveal">
+    <div class="chapter-copy">
+      <p class="chapter-tag">第三章 · 留痕 <span>ORBITAL TRACES</span></p>
+      <h2 id="minor-title">微星留痕，<br>轨道写下漫长回声</h2>
+      <p>在细小而遥远的轨迹中，继续寻找行星系统的边界。可按名称、类型或任意表格数据检索小行星与彗星。</p>
+    </div>
+    {{ celestial.orbit_stamp() }}
+  </div>
+  <div class="minor-panel reveal">
+    <div class="minor-toolbar">
+      <div class="search-control">
+        <label for="minor-search">搜索小行星与彗星</label>
+        <div class="input-shell">
+          {{ ui.icon('search') }}
+          <input id="minor-search" type="search" placeholder="输入名称、类型或轨道参数" autocomplete="off" spellcheck="false" aria-describedby="minor-search-status" aria-controls="minor-table-body" data-minor-search{% if not MinorObjects.Rows %} disabled{% endif %}>
+          <button class="search-clear" type="button" aria-label="清空小行星搜索" data-minor-clear hidden>{{ ui.icon('close') }}</button>
+        </div>
+        <p id="minor-search-status" class="search-status" aria-live="polite"><span data-minor-count>{{ MinorObjects.Rows|length }}</span> / {{ MinorObjects.Rows|length }} 条记录</p>
+      </div>
+      <span class="catalogue-label">SMALL BODY CATALOGUE</span>
+    </div>
+    {% if MinorObjects.Columns and MinorObjects.Rows %}
+    <div class="minor-table-wrap" tabindex="0" role="region" aria-label="小行星与彗星列表，可横向滚动查看完整数据">
+      <table id="minor-table" class="data-table minor-table">
+        <caption class="sr-only">{{ MainID }} 的小行星与彗星数据</caption>
+        <thead><tr>{% for column in MinorObjects.Columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+        <tbody id="minor-table-body">
+          {% for row in MinorObjects.Rows %}
+          <tr data-minor-row>
+            {% for column in MinorObjects.Columns %}
+              {% if loop.first %}<th scope="row">{{ row[column] }}</th>{% else %}<td>{{ row[column] }}</td>{% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="minor-empty" data-minor-empty hidden><strong>这片星域暂无匹配结果</strong><span>请缩短关键词，或尝试搜索其他名称与类型。</span></p>
+    {% else %}
+    <p class="empty-copy minor-no-data">当前行星系统没有可列出的小行星或彗星。</p>
+    {% endif %}
+  </div>
+</section>

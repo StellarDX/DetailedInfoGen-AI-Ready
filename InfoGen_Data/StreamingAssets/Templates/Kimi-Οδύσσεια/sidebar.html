@@ -1,0 +1,42 @@
+<aside id="sidebar" class="sidebar" aria-label="行星系统星图" data-sidebar>
+  <div class="sidebar-head">
+    <div><p class="eyebrow">SYSTEM ATLAS</p><h2>星系航图</h2></div>
+    <button class="icon-button sidebar-close" type="button" aria-label="关闭星系航图" data-menu-close>{{ ui.icon('close') }}</button>
+  </div>
+  <div class="search-control">
+    <label for="tree-search">搜索天体</label>
+    <div class="input-shell">
+      {{ ui.icon('search') }}
+      <input id="tree-search" type="search" placeholder="输入名称或类型" autocomplete="off" spellcheck="false" aria-describedby="tree-search-status" aria-controls="system-tree" data-tree-search>
+      <button class="search-clear" type="button" aria-label="清空天体搜索" data-tree-clear hidden>{{ ui.icon('close') }}</button>
+    </div>
+    <p id="tree-search-status" class="search-status" aria-live="polite"><span data-tree-count>{{ Objects|length }}</span> / {{ Objects|length }} 个天体</p>
+  </div>
+  <nav class="system-nav" aria-label="天体层级导航">
+    {% if Objects %}
+    <ul id="system-tree" class="system-tree" data-system-tree>
+      {% for object in Objects %}
+        {% set next_object = Objects[loop.index] if loop.index < loop.length else none %}
+        {% set has_children = next_object is not none and next_object.Depth > object.Depth %}
+      <li class="tree-node" data-tree-node data-depth="{{ object.Depth }}" data-name="{{ object.Ident }}" data-search="{{ object.Ident }} {{ object.Type }}">
+        <div class="tree-row" style="--depth: {{ object.Depth - Objects[0].Depth }}">
+          {% if has_children %}
+          <button class="tree-toggle" type="button" aria-expanded="true" aria-label="折叠 {{ object.Ident }} 的子天体" data-tree-toggle>{{ ui.icon('chevron') }}</button>
+          {% else %}
+          <span class="tree-spacer" aria-hidden="true"></span>
+          {% endif %}
+          <a class="tree-link" href="#object-{{ loop.index }}" data-object-link="object-{{ loop.index }}">
+            <span>{{ object.Ident }}</span>
+            <small>{{ object.Type }}</small>
+          </a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="tree-empty" data-tree-empty hidden>未找到匹配天体，请尝试其他名称或类型。</p>
+    {% else %}
+    <p class="empty-copy">当前行星系统没有可展示的天体。</p>
+    {% endif %}
+  </nav>
+  <div class="sidebar-footer"><span><i aria-hidden="true"></i>星图已就绪</span><a href="#minor-objects">小行星列表 <span aria-hidden="true">→</span></a></div>
+</aside>

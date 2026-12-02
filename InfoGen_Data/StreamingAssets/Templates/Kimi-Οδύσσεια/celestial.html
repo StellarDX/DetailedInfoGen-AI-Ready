@@ -1,0 +1,70 @@
+{% macro eclipse() %}
+<div class="celestial-visual eclipse-visual" role="img" aria-label="满月月食：从月之暗面启程">
+  <div class="moon-halo" aria-hidden="true"></div>
+  <svg class="orbit-etching" viewBox="0 0 520 520" aria-hidden="true">
+    <ellipse cx="260" cy="260" rx="232" ry="174"></ellipse>
+    <ellipse cx="260" cy="260" rx="204" ry="238" transform="rotate(38 260 260)"></ellipse>
+  </svg>
+  <div class="moon moon-eclipse" aria-hidden="true"><span class="moon-surface"></span></div>
+  <span class="vertical-note" aria-hidden="true">自月之暗面启程</span>
+</div>
+{% endmacro %}
+
+{% macro solitary() %}
+<div class="celestial-visual solitary-visual" role="img" aria-label="孤月：在深空中独自行航">
+  <div class="moon-halo" aria-hidden="true"></div>
+  <svg class="orbit-etching" viewBox="0 0 420 420" aria-hidden="true">
+    <ellipse cx="210" cy="210" rx="190" ry="116" transform="rotate(-24 210 210)"></ellipse>
+  </svg>
+  <div class="moon moon-solitary" aria-hidden="true"><span class="moon-surface"></span></div>
+  <span class="vertical-note" aria-hidden="true">微光所至，群星有序</span>
+</div>
+{% endmacro %}
+
+{% macro half_moon() %}
+<div class="celestial-visual half-visual" role="img" aria-label="半露月：月光照亮天体档案">
+  <div class="moon-halo" aria-hidden="true"></div>
+  <svg class="orbit-etching" viewBox="0 0 460 460" aria-hidden="true">
+    <ellipse cx="230" cy="230" rx="206" ry="154" transform="rotate(24 230 230)"></ellipse>
+  </svg>
+  <div class="moon moon-half" aria-hidden="true"><span class="moon-surface"></span></div>
+  <span class="vertical-note" aria-hidden="true">显露未知，照见真实</span>
+</div>
+{% endmacro %}
+
+{% macro orbit_stamp() %}
+<div class="orbit-stamp">
+  <svg viewBox="0 0 480 340" role="img" aria-labelledby="minor-orbit-title">
+    <title id="minor-orbit-title">椭圆月相章印：发现、探索、创造、抵达</title>
+    <defs>
+      <path id="minor-orbit-text-path" d="M 55,170 A 185,112 0 1,1 425,170 A 185,112 0 1,1 55,170"></path>
+      <radialGradient id="minor-moon-gradient" cx="34%" cy="28%" r="72%">
+        <stop offset="0%" stop-color="#F4F8FF"></stop>
+        <stop offset="45%" stop-color="#C9DDF5"></stop>
+        <stop offset="78%" stop-color="#7188AE"></stop>
+        <stop offset="100%" stop-color="#17233D"></stop>
+      </radialGradient>
+    </defs>
+    <ellipse class="stamp-orbit" cx="240" cy="170" rx="185" ry="112"></ellipse>
+    <ellipse class="stamp-orbit stamp-orbit-inner" cx="240" cy="170" rx="142" ry="82"></ellipse>
+    <circle class="stamp-moon" cx="240" cy="170" r="57" fill="url(#minor-moon-gradient)"></circle>
+    <circle class="stamp-node" cx="55" cy="170" r="4"></circle>
+    <circle class="stamp-node" cx="240" cy="58" r="4"></circle>
+    <circle class="stamp-node" cx="425" cy="170" r="4"></circle>
+    <circle class="stamp-node" cx="240" cy="282" r="4"></circle>
+    <text class="orbit-text" aria-hidden="true"><textPath href="#minor-orbit-text-path" startOffset="2%">发现 · 探索 · 创造 · 抵达 · DISCOVER · EXPLORE · CREATE · ARRIVE · </textPath></text>
+  </svg>
+</div>
+{% endmacro %}
+
+{% macro earth_moon() %}
+<div class="earth-moon-visual" role="img" aria-label="地月双球：星河升起，回望下一段航程">
+  <div class="galaxy-band" aria-hidden="true"></div>
+  <div class="earth-sphere" aria-hidden="true"><span></span></div>
+  <div class="return-moon" aria-hidden="true"><span class="moon-surface"></span></div>
+  <svg class="return-orbits" viewBox="0 0 700 330" aria-hidden="true">
+    <ellipse cx="350" cy="165" rx="318" ry="120"></ellipse>
+    <ellipse cx="350" cy="165" rx="250" ry="152" transform="rotate(-12 350 165)"></ellipse>
+  </svg>
+</div>
+{% endmacro %}

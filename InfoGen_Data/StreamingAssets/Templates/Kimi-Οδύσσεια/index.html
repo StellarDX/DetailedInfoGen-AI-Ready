@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#02040C">
+  <meta name="description" content="{{ Title }} · 行星系统探索档案">
+  <title>{{ Title }} · Kimi Οδύσσεια</title>
+  <script>document.documentElement.classList.add('js');</script>
+  {% include 'Kimi-Οδύσσεια/styles.html' %}
+</head>
+<body>
+  {% import 'Kimi-Οδύσσεια/macros.html' as ui %}
+  {% import 'Kimi-Οδύσσεια/celestial.html' as celestial %}
+  <a class="skip-link" href="#main-content">跳至正文</a>
+  <div class="cosmic-backdrop" data-cosmic-backdrop aria-hidden="true">
+    <div class="nebula-field"><div class="nebula nebula-primary"></div><div class="nebula nebula-distant"></div></div>
+    <div class="static-stars"></div>
+    <div class="rising-stars">
+      {% for star in range(40) %}
+      <span class="rising-star{% if loop.index0 % 9 == 0 %} bright-star{% endif %}" style="--x: {{ (loop.index0 * 37 + 11) % 100 }}%; --size: {{ 1 + loop.index0 % 3 }}px; --duration: {{ 30 + (loop.index0 % 7) * 4 }}s; --delay: -{{ (loop.index0 * 11) % 54 }}s; --star-opacity: {{ 0.55 + (loop.index0 % 5) * 0.1 }};"><i></i></span>
+      {% endfor %}
+    </div>
+    <div class="cosmic-veil"></div>
+  </div>
+  <header class="site-header" data-header>
+    <a class="brand" href="#overview" aria-label="返回航程起点">
+      <svg class="brand-moon" viewBox="0 0 36 36" aria-hidden="true"><path d="M25.8 5.2a14 14 0 1 0 5 23.1A15 15 0 0 1 25.8 5.2Z"></path><circle cx="28.5" cy="8" r="1.3"></circle></svg>
+      <span><strong>INFOGEN</strong><small>月之暗面 · Οδύσσεια</small></span>
+    </a>
+    <nav class="top-nav" aria-label="航程导航">
+      <a href="#system-info" data-section-link="system-info">系统概览</a>
+      <a href="#objects" data-section-link="objects">天体档案</a>
+      <a href="#minor-objects" data-section-link="minor-objects">小行星列表</a>
+    </nav>
+    <button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-menu-toggle>{{ ui.icon('menu') }}<span>星图</span></button>
+  </header>
+  <div class="nav-backdrop" data-nav-backdrop hidden></div>
+  {% include 'Kimi-Οδύσσεια/sidebar.html' %}
+  <main id="main-content" class="main-content">
+    <section id="overview" class="scene hero-scene" data-scene="overview" aria-labelledby="hero-title">
+      {{ celestial.eclipse() }}
+      <div class="hero-content reveal">
+        <p class="chapter-tag">序章 · 出发 <span>THE JOURNEY BEGINS</span></p>
+        <h1 id="hero-title"><span class="hero-english">INFOGEN ΟΔΥΣΣΕΙΑ</span><span class="hero-system-name">{{ Title }}</span></h1>
+        <p class="hero-chinese">从月之暗面，驶向微光宇宙</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#objects">开启探索 <span aria-hidden="true">→</span></a>
+          <a class="button button-orbit" href="#system-info">了解旅程</a>
+        </div>
+      </div>
+      <div class="hero-poem reveal">
+        <span class="poem-line" aria-hidden="true"></span>
+        <p>来成为一束光，<br>折射进真理未校准的裂缝</p>
+        <small>{{ MainID }} · 行星系统档案</small>
+      </div>
+      <a class="scroll-cue" href="#system-info"><span>滑动开启探索</span><i aria-hidden="true"></i></a>
+    </section>
+    <section id="system-info" class="scene system-scene" data-scene="system-info" aria-labelledby="system-title">
+      <div class="system-layout">
+        <div class="system-copy reveal">
+          <p class="chapter-tag">第一章 · 独行 <span>AMONG THE STARS</span></p>
+          <h2 id="system-title">一束微光，<br>照亮整个行星系统</h2>
+          <p>从中央天体到遥远卫星，每一份数据都是理解这片星域的坐标。在无边夜色里，先读懂它的尺度、构成与秩序。</p>
+          <span class="system-signature">{{ MainID }}</span>
+        </div>
+        {{ celestial.solitary() }}
+      </div>
+      {% if SystemInfo %}
+      <div class="stats-grid reveal" aria-label="行星系统信息">
+        {% for label, value in SystemInfo.items() %}
+        <div class="stat-item"><span class="stat-index">{{ '%02d'|format(loop.index) }}</span><strong>{{ value }}</strong><h3>{{ label }}</h3></div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty-copy">暂无行星系统概览数据。</p>
+      {% endif %}
+    </section>
+    <section id="objects" class="scene objects-scene" data-scene="objects" aria-labelledby="objects-title">
+      <div class="objects-intro">
+        <div class="chapter-copy reveal">
+          <p class="chapter-tag">第二章 · 显露 <span>CELESTIAL ARCHIVE</span></p>
+          <h2 id="objects-title">月光所及，<br>每颗天体都有名字</h2>
+          <p>沿着左侧星图穿行，或逐页阅读天体档案。轨道、物理特征与内部世界，在微光中依次显露。</p>
+          <span class="archive-count">共 {{ Objects|length }} 份天体档案</span>
+        </div>
+        {{ celestial.half_moon() }}
+      </div>
+      <div class="object-list">
+        {% for object in Objects %}
+          {{ ui.object_entry(object, Objects, loop.index) }}
+        {% else %}
+          <p class="empty-copy">当前行星系统没有可展示的天体档案。</p>
+        {% endfor %}
+      </div>
+    </section>
+    {% include 'Kimi-Οδύσσεια/minor_objects.html' %}
+    <footer class="scene site-footer" data-scene="epilogue" aria-labelledby="epilogue-title">
+      {{ celestial.earth_moon() }}
+      <div class="footer-content reveal">
+        <p class="chapter-tag">第四章 · 回望 <span>THE NEXT ODYSSEY</span></p>
+        <h2 id="epilogue-title">当繁星缓缓升起，<br>每一次远望，<br>都成为下一段航程的起点。</h2>
+        <div class="footer-bottom">
+          <div><strong>InfoGen · 月之暗面</strong><p>{{ MainID }} · 微光宇宙探索档案</p></div>
+          <nav aria-label="页脚导航"><a href="#overview">回到起点</a><a href="#system-info">系统概览</a><a href="#objects">继续探索</a></nav>
+        </div>
+      </div>
+    </footer>
+  </main>
+  {% include 'Kimi-Οδύσσεια/scripts.html' %}
+</body>
+</html>

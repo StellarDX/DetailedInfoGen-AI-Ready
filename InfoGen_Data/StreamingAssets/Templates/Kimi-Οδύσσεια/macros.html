@@ -1,0 +1,162 @@
+{% macro icon(name) %}
+<svg class="icon icon-{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'search' %}
+  <circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path>
+  {% elif name == 'close' %}
+  <path d="M5 5l14 14M19 5 5 19"></path>
+  {% elif name == 'chevron' %}
+  <path d="m8 10 4 4 4-4"></path>
+  {% elif name == 'menu' %}
+  <path d="M4 7h16M4 12h16M4 17h16"></path>
+  {% elif name == 'arrow' %}
+  <path d="M5 12h14m-5-5 5 5-5 5"></path>
+  {% endif %}
+</svg>
+{% endmacro %}
+
+{% macro composition_chart(value, title) %}
+{% set lines = (value|string).splitlines() %}
+{% set totals = namespace(value=0) %}
+{% for line in lines %}
+  {% set parts = line.split('% ', 1) %}
+  {% if parts|length == 2 %}
+    {% set totals.value = totals.value + parts[0]|trim|float(0) %}
+  {% endif %}
+{% endfor %}
+{% if totals.value > 0 %}
+<div class="composition-widget">
+  <div class="donut-wrap">
+    <svg class="donut-chart" viewBox="0 0 120 120" role="img" aria-label="{{ title }}体积占比图">
+      <title>{{ title }} · 按体积占比</title>
+      <circle class="donut-base" cx="60" cy="60" r="44" pathLength="100"></circle>
+      {% set progress = namespace(value=0) %}
+      {% for line in lines %}
+        {% set parts = line.split('% ', 1) %}
+        {% if parts|length == 2 %}
+          {% set percent = parts[0]|trim|float(0) %}
+          {% set share = percent / totals.value * 100 %}
+          {% if share > 0 %}
+          <circle class="donut-segment" cx="60" cy="60" r="44" pathLength="100" stroke="var(--chart-{{ loop.index0 % 8 + 1 }})" stroke-dasharray="{{ share|round(4) }} {{ (100 - share)|round(4) }}" stroke-dashoffset="-{{ progress.value|round(4) }}">
+            <title>{{ parts[1]|trim }}：{{ parts[0]|trim }}%</title>
+          </circle>
+          {% set progress.value = progress.value + share %}
+          {% endif %}
+        {% endif %}
+      {% endfor %}
+    </svg>
+    <div class="donut-caption" aria-hidden="true"><strong>{{ totals.value|round(2) }}%</strong><span>成分总计</span></div>
+  </div>
+  <ul class="composition-legend" aria-label="{{ title }}明细">
+    {% for line in lines %}
+      {% set parts = line.split('% ', 1) %}
+      {% if parts|length == 2 %}
+        {% set percent = parts[0]|trim|float(0) %}
+        {% set share = percent / totals.value * 100 %}
+        <li>
+          <div class="legend-label"><span class="legend-name"><i style="--segment-color: var(--chart-{{ loop.index0 % 8 + 1 }})" aria-hidden="true"></i>{{ parts[1]|trim }}</span><strong>{{ parts[0]|trim }}%</strong></div>
+          <div class="proportion-track" aria-hidden="true"><span style="width: {{ share|round(4) }}%; background: var(--chart-{{ loop.index0 % 8 + 1 }})"></span></div>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<p class="composition-empty">暂无可绘制的成分比例。</p>
+<div class="multiline-value">{{ value }}</div>
+{% endif %}
+{% endmacro %}
+
+{% macro field_value(label, value) %}
+{% if label == '大气成分' or label == '海洋成分' or label == LOC('大气成分') or label == LOC('海洋成分') %}
+{{ composition_chart(value, label) }}
+{% else %}
+<div class="multiline-value">{{ value }}</div>
+{% endif %}
+{% endmacro %}
+
+{% macro section_content(section) %}
+{% if section.Columns is defined %}
+<div class="data-table-wrap" tabindex="0" role="region" aria-label="{{ section.Title }}数据表">
+  <table class="data-table">
+    <thead><tr>{% for column in section.Columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in section.Rows %}
+      <tr>{% for column in section.Columns %}<td>{{ row[column] }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif section.Fields is defined %}
+<dl class="data-list">
+  {% for label, value in section.Fields.items() %}
+  <div class="data-item{% if label == '大气成分' or label == '海洋成分' or label == LOC('大气成分') or label == LOC('海洋成分') %} data-item-composition{% endif %}">
+    <dt>{{ label }}</dt>
+    <dd>{{ field_value(label, value) }}</dd>
+  </div>
+  {% endfor %}
+</dl>
+{% endif %}
+{% endmacro %}
+
+{% macro object_section(section) %}
+{% set is_children = section.Title == '卫星列表' or section.Title == LOC('卫星列表') %}
+{% if is_children %}
+<details class="data-section child-section" open>
+  <summary><span><small>子物体清单</small>{{ section.Title }}</span><span class="summary-action">点击折叠或展开{{ icon('chevron') }}</span></summary>
+  <div class="section-body">{{ section_content(section) }}</div>
+</details>
+{% else %}
+<section class="data-section">
+  <h4><span>{{ section.Title }}</span></h4>
+  <div class="section-body">{{ section_content(section) }}</div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro child_links(object, objects, index, child_depth) %}
+{% set descendants = namespace(active=true) %}
+<ol class="child-links">
+  {% for child in objects[index:] %}
+    {% if descendants.active %}
+      {% if child.Depth <= object.Depth %}
+        {% set descendants.active = false %}
+      {% elif child.Depth == child_depth %}
+        {% set child_index = index + loop.index %}
+        <li><a href="#object-{{ child_index }}"><span>{{ child.Ident }}</span><small>{{ child.Type }}</small>{{ icon('arrow') }}</a></li>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro object_entry(object, objects, index) %}
+{% set next_object = objects[index] if index < objects|length else none %}
+{% set has_children = next_object is not none and next_object.Depth > object.Depth %}
+{% set flags = namespace(has_satellites=false) %}
+{% for section in object.Sections %}
+  {% if section.Title == '卫星列表' or section.Title == LOC('卫星列表') %}{% set flags.has_satellites = true %}{% endif %}
+{% endfor %}
+<article id="object-{{ index }}" class="object-entry" data-object-entry aria-labelledby="object-title-{{ index }}">
+  <header class="object-header">
+    <div>
+      <p class="eyebrow">CELESTIAL FILE · {{ '%02d'|format(index) }}</p>
+      <h3 id="object-title-{{ index }}">{{ object.Ident }}</h3>
+    </div>
+    <span class="type-badge">{{ object.Type }}</span>
+  </header>
+  <div class="object-content">
+    {% if has_children and not flags.has_satellites %}
+    <details class="data-section child-section child-jump" open>
+      <summary><span><small>沿星轨继续探索</small>子物体</span><span class="summary-action">点击折叠或展开{{ icon('chevron') }}</span></summary>
+      <div class="section-body">{{ child_links(object, objects, index, next_object.Depth) }}</div>
+    </details>
+    {% endif %}
+    {% for section in object.Sections %}
+      {{ object_section(section) }}
+    {% else %}
+      <p class="empty-copy">这一天体暂时没有更多物理或轨道数据。</p>
+    {% endfor %}
+  </div>
+  <a class="back-to-chapter" href="#objects">返回天体档案 <span aria-hidden="true">↑</span></a>
+</article>
+{% endmacro %}
