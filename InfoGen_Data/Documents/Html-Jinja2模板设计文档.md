@@ -144,9 +144,15 @@ autoescape = select_autoescape(["html", "xml"]) # → .html 自动转义
 
 注：所有“模型专属模板”均为对应模型自举生成
 
-## AI提示词
+## AI生成模板
 
-如果你觉得设计模板太过于复杂，可以把这项工作交给AI，以下是一个示例提示词：
+如果你觉得设计模板太过于复杂，可以把这项工作交给AI，可以尝试使用以下要求让AI生成的结果更符合要求。
+
+### 设计说明模板（扒股闻）
+
+可以使用[这里](./Html设计说明模板)所给的模板（大肥鱼整理）进行填写，填写好以后上传到任意可以访问本地文件的AI客户端，完成后在对话框中输入提示词即可创建，填写示例见下文。
+
+### 示例提示词
 
 ```text
 根据用户上传的设计风格说明和./InfoGen_Data/Modules/SystemLoader.py:Jinja2Generator类，设计一套Jinja2模板，并写入./InfoGen_Data/StreamingAssets/Templates/<模板名>中。
