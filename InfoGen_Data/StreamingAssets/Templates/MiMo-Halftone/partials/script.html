@@ -1,0 +1,209 @@
+<script>
+(function () {
+  'use strict';
+  var doc = document;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ========== 入场：纸片落位 ========== */
+  var revealEls = Array.prototype.slice.call(doc.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          revealer.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+    revealEls.forEach(function (el) { revealer.observe(el); });
+  } else {
+    revealEls.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* ========== 侧边栏树：数据 ========== */
+  var treeList = doc.getElementById('treeList');
+  var items = treeList ? Array.prototype.slice.call(treeList.querySelectorAll('.tree-item')) : [];
+  var depths = items.map(function (el) {
+    return parseInt(el.getAttribute('data-depth'), 10) || 0;
+  });
+  var collapsed = {};   /* index -> bool */
+  var query = '';
+
+  function ancestorsOf(i) {
+    var out = [];
+    var d = depths[i];
+    for (var j = i - 1; j >= 0; j--) {
+      if (depths[j] < d) { out.push(j); d = depths[j]; }
+    }
+    return out;
+  }
+
+  function applyVisibility() {
+    var keep = items.map(function () { return true; });
+    if (query) {
+      var q = query.toLowerCase();
+      keep = items.map(function (el) {
+        var hay = (el.getAttribute('data-ident') || '') + ' ' + (el.getAttribute('data-type') || '');
+        return hay.toLowerCase().indexOf(q) !== -1;
+      });
+      for (var i = 0; i < items.length; i++) {
+        if (keep[i]) {
+          ancestorsOf(i).forEach(function (a) { keep[a] = true; });
+        }
+      }
+    }
+    var hiddenByAncestor = items.map(function () { return false; });
+    var stack = [];
+    for (var k = 0; k < items.length; k++) {
+      while (stack.length && depths[stack[stack.length - 1]] >= depths[k]) stack.pop();
+      var hidden = false;
+      for (var s = 0; s < stack.length; s++) {
+        if (collapsed[stack[s]]) { hidden = true; break; }
+      }
+      hiddenByAncestor[k] = hidden;
+      stack.push(k);
+    }
+    items.forEach(function (el, idx) {
+      var visible = keep[idx] && (query ? true : !hiddenByAncestor[idx]);
+      el.classList.toggle('is-hidden', !visible);
+    });
+  }
+
+  /* ========== 侧边栏树：折叠 ========== */
+  if (treeList) {
+    treeList.addEventListener('click', function (e) {
+      var caret = e.target.closest ? e.target.closest('.tree-caret') : null;
+      if (!caret || caret.classList.contains('leaf')) return;
+      var li = caret.closest('.tree-item');
+      var idx = items.indexOf(li);
+      if (idx < 0) return;
+      collapsed[idx] = !collapsed[idx];
+      caret.classList.toggle('collapsed', !!collapsed[idx]);
+      caret.setAttribute('aria-expanded', collapsed[idx] ? 'false' : 'true');
+      applyVisibility();
+    });
+  }
+
+  var expandBtn = doc.getElementById('treeExpand');
+  var collapseBtn = doc.getElementById('treeCollapse');
+  if (expandBtn) {
+    expandBtn.addEventListener('click', function () {
+      collapsed = {};
+      items.forEach(function (el) {
+        var c = el.querySelector('.tree-caret');
+        if (c) { c.classList.remove('collapsed'); c.setAttribute('aria-expanded', 'true'); }
+      });
+      applyVisibility();
+    });
+  }
+  if (collapseBtn) {
+    collapseBtn.addEventListener('click', function () {
+      items.forEach(function (el, idx) {
+        if (el.classList.contains('has-children')) {
+          collapsed[idx] = true;
+          var c = el.querySelector('.tree-caret');
+          if (c) { c.classList.add('collapsed'); c.setAttribute('aria-expanded', 'false'); }
+        }
+      });
+      applyVisibility();
+    });
+  }
+
+  /* ========== 侧边栏树：搜索 ========== */
+  var navSearch = doc.getElementById('navSearch');
+  if (navSearch) {
+    navSearch.addEventListener('input', function () {
+      query = navSearch.value.trim();
+      applyVisibility();
+    });
+  }
+
+  /* ========== 点击物体 → 定位正文 ========== */
+  function scrollToId(id) {
+    var target = doc.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    target.classList.remove('flash');
+    void target.offsetWidth;
+    target.classList.add('flash');
+  }
+
+  var nav = doc.getElementById('navTree');
+  if (nav) {
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!id) return;
+      e.preventDefault();
+      scrollToId(id);
+      closeSidebar();
+    });
+  }
+
+  /* ========== 滚动高亮 ========== */
+  var spyTargets = Array.prototype.slice.call(
+    doc.querySelectorAll('.obj-card[id], #sec-system, #sec-minor')
+  );
+  function setActive(id) {
+    var links = doc.querySelectorAll('.tree-link, .top-link');
+    Array.prototype.forEach.call(links, function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      var item = a.closest ? a.closest('.tree-item') : null;
+      if (item) item.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  if ('IntersectionObserver' in window && spyTargets.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && en.target.id) setActive(en.target.id);
+      });
+    }, { rootMargin: '-22% 0px -62% 0px', threshold: 0 });
+    spyTargets.forEach(function (el) { spy.observe(el); });
+  }
+
+  /* ========== 小行星列表搜索 ========== */
+  var minorSearch = doc.getElementById('minorSearch');
+  var minorTable = doc.getElementById('minorTable');
+  var minorShown = doc.getElementById('minorShown');
+  if (minorSearch && minorTable) {
+    var rows = Array.prototype.slice.call(minorTable.querySelectorAll('tbody tr'));
+    minorSearch.addEventListener('input', function () {
+      var q = minorSearch.value.trim().toLowerCase();
+      var shown = 0;
+      rows.forEach(function (tr) {
+        var hay = (tr.getAttribute('data-search') || tr.textContent || '').toLowerCase();
+        var ok = !q || hay.indexOf(q) !== -1;
+        tr.classList.toggle('is-hidden', !ok);
+        if (ok) shown++;
+      });
+      if (minorShown) minorShown.textContent = String(shown);
+    });
+  }
+
+  /* ========== 移动端侧栏抽屉 ========== */
+  var navToggle = doc.getElementById('navToggle');
+  var overlay = doc.getElementById('sidebarOverlay');
+  function closeSidebar() {
+    doc.body.classList.remove('sidebar-open');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+  }
+  function openSidebar() {
+    doc.body.classList.add('sidebar-open');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'true');
+  }
+  if (navToggle) {
+    navToggle.addEventListener('click', function () {
+      if (doc.body.classList.contains('sidebar-open')) closeSidebar();
+      else openSidebar();
+    });
+  }
+  if (overlay) overlay.addEventListener('click', closeSidebar);
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeSidebar();
+  });
+
+  applyVisibility();
+})();
+</script>

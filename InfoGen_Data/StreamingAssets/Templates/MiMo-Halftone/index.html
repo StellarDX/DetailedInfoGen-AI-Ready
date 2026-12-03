@@ -1,0 +1,337 @@
+{#- MiMo Warm Halftone（暖纸半调）— 行星系统档案模板 -#}
+{#- 渲染上下文：MainID / Title / SystemInfo / Objects / MinorObjects；全局 LOC() 走 i18n -#}
+{% from "MiMo-Halftone/macros/charts.html" import composition_chart %}
+{%- set base_depth = Objects[0].Depth if Objects else 0 -%}
+{%- set total_minor = MinorObjects.Rows | length -%}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ Title }} · {{ LOC("行星系统信息") }}</title>
+{% include "MiMo-Halftone/partials/style.html" %}
+</head>
+<body>
+
+<header class="topnav">
+  <div class="topnav-inner">
+    <button class="ghost-pill nav-toggle" id="navToggle" type="button" aria-label="打开目录" aria-expanded="false">目录</button>
+    <div class="wordmark">InfoGen<span class="wm-sep">/</span><span class="wm-sub">{{ Title }}</span></div>
+    <div class="topnav-spacer"></div>
+    <a class="ink-pill" href="#top">回到顶部 <span class="arrow">↑</span></a>
+  </div>
+</header>
+
+<div class="shell" id="top">
+
+  {#- ============ 侧边栏导航 ============ -#}
+  <aside class="sidebar" id="sidebar" aria-label="{{ LOC("物体列表") }}">
+    <div>
+      <div class="sidebar-title">目录</div>
+      <div class="sidebar-sub">行星系统 · 分层导览</div>
+    </div>
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="search" id="navSearch" placeholder="搜索物体…" aria-label="搜索物体">
+    </div>
+    <div class="tree-actions">
+      <button type="button" id="treeExpand">全部展开</button>
+      <button type="button" id="treeCollapse">全部折叠</button>
+    </div>
+    <nav class="tree" id="navTree">
+      <a class="top-link" href="#sec-system">{{ LOC("行星系统信息") }}</a>
+      <ul class="tree-list" id="treeList">
+        {%- for obj in Objects -%}
+        {%- set has_children = loop.nextitem is defined and loop.nextitem.Depth > obj.Depth -%}
+        <li class="tree-item{% if has_children %} has-children{% endif %}"
+            data-depth="{{ obj.Depth - base_depth }}"
+            data-ident="{{ obj.Ident }}"
+            data-type="{{ obj.Type }}"
+            style="padding-left: {{ (obj.Depth - base_depth) * 16 }}px">
+          {%- if has_children -%}
+          <button class="tree-caret" type="button" aria-label="折叠子物体" aria-expanded="true">▼</button>
+          {%- else -%}
+          <span class="tree-caret leaf">·</span>
+          {%- endif -%}
+          <a class="tree-link" href="#obj-{{ obj.Ident | replace(' ', '-') }}">
+            <span class="tree-name">{{ obj.Ident }}</span>
+            <span class="tree-type">{{ obj.Type }}</span>
+          </a>
+        </li>
+        {%- endfor -%}
+      </ul>
+      <a class="top-link" href="#sec-minor">{{ LOC("小行星列表") }}</a>
+    </nav>
+    <div class="sidebar-foot">共 {{ Objects | length }} 个物体 · {{ total_minor }} 项小天体记录</div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  {#- ============ 正文 ============ -#}
+  <main class="main">
+
+    {#- ---- Hero：字符噪点纸底 + 橙色胶带荧光笔（全页唯一） ---- -#}
+    <section class="hero">
+      <div class="noise-layer glyph-noise" aria-hidden="true"></div>
+      <p class="hero-overline">行星系统档案 · SYSTEM DOSSIER</p>
+      <h1 class="hero-title">
+        <span class="tape-wrap">
+          <span class="tape-bg" aria-hidden="true"></span>
+          <span class="tape-text">{{ Title }}</span>
+        </span>
+      </h1>
+      <p class="hero-sub">本档案收录该行星系统的恒星、行星、卫星与小天体记录，按轨道层级组织，数据由 InfoGen 生成。</p>
+      <p class="hero-stats-line">{{ LOC("物体列表") }} {{ Objects | length }} · {{ LOC("小行星列表") }} {{ total_minor }}</p>
+    </section>
+
+    <div class="content-wrap">
+
+      {#- ---- 行星系统信息：半调网点统计带 ---- -#}
+      <section class="band-wrap reveal" id="sec-system">
+        <div class="band-dots" aria-hidden="true"></div>
+        <div class="band-content">
+          <h2 class="band-title">{{ LOC("行星系统信息") }}</h2>
+          <div class="stat-grid">
+            {%- for k, v in SystemInfo.items() -%}
+            <div class="stat">
+              <div class="stat-value">{{ v }}</div>
+              <div class="stat-label">{{ k }}</div>
+            </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      </section>
+
+      {#- ---- 物体列表 ---- -#}
+      <section id="sec-objects">
+        <header class="section-head reveal">
+          <h2 class="block-title">{{ LOC("物体列表") }}</h2>
+          <p class="block-desc">按轨道层级排列。卫星与子物体清单可折叠；点击左侧目录可快速定位到对应物体。</p>
+        </header>
+
+        {%- for obj in Objects -%}
+        <article class="obj-card reveal" id="obj-{{ obj.Ident | replace(' ', '-') }}" data-ident="{{ obj.Ident }}">
+          <header class="obj-head">
+            <div class="obj-num halftone" aria-hidden="true">{{ "%02d" | format(loop.index) }}</div>
+            <div>
+              <h3 class="obj-name">{{ obj.Ident }}</h3>
+              <div class="obj-meta">
+                <span class="pill">{{ obj.Type }}</span>
+                <span class="obj-depth">轨道层级 · {{ obj.Depth - base_depth }}</span>
+              </div>
+            </div>
+          </header>
+
+          {%- if obj.Sections -%}
+          <div class="obj-sections">
+            {%- for sec in obj.Sections -%}
+            {%- set num = "%02d" | format(loop.index) -%}
+
+            {%- if sec.Title == LOC("卫星列表") -%}
+            {#- 子物体列表：可折叠 -#}
+            <details class="sec collapsible">
+              <summary class="sec-summary">
+                <span class="sec-num">{{ num }}</span>
+                <span class="sec-title">{{ sec.Title }}</span>
+                <span class="sec-hint">{{ sec.Rows | length }} 项</span>
+              </summary>
+              <div class="sec-body">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        {%- for c in sec.Columns -%}
+                        <th>{{ c }}</th>
+                        {%- endfor -%}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {%- for row in sec.Rows -%}
+                      <tr>
+                        {%- for c in sec.Columns -%}
+                        <td>{{ row[c] }}</td>
+                        {%- endfor -%}
+                      </tr>
+                      {%- endfor -%}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+
+            {%- elif sec.Title == LOC("大气") or sec.Title == LOC("海洋") -%}
+            {#- 大气 / 海洋：成分以图表呈现 -#}
+            {%- if sec.Title == LOC("大气") -%}
+              {%- set comp_key = LOC("大气成分") -%}
+            {%- else -%}
+              {%- set comp_key = LOC("海洋成分") -%}
+            {%- endif -%}
+            <section class="sec">
+              <h4 class="sec-head">
+                <span class="sec-num">{{ num }}</span>
+                <span class="sec-title">{{ sec.Title }}</span>
+              </h4>
+              <div class="sec-body">
+                <div class="field-list">
+                  {%- for k, v in sec.Fields.items() -%}
+                  {%- if k != comp_key -%}
+                  <div class="field-row">
+                    <span class="field-k">{{ k }}</span>
+                    <span class="field-dots"></span>
+                    <span class="field-v">{{ v }}</span>
+                  </div>
+                  {%- endif -%}
+                  {%- endfor -%}
+                </div>
+                {%- if comp_key in sec.Fields and sec.Fields[comp_key] -%}
+                {{ composition_chart(sec.Title, sec.Fields[comp_key]) }}
+                {%- endif -%}
+              </div>
+            </section>
+
+            {%- elif "Fields" in sec -%}
+            {#- 单行数据段：轨道数据 / 物理数据 / 生物圈 -#}
+            <section class="sec">
+              <h4 class="sec-head">
+                <span class="sec-num">{{ num }}</span>
+                <span class="sec-title">{{ sec.Title }}</span>
+              </h4>
+              <div class="sec-body">
+                <div class="field-list{% if sec.Fields | length > 8 %} cols-2{% endif %}">
+                  {%- for k, v in sec.Fields.items() -%}
+                  <div class="field-row">
+                    <span class="field-k">{{ k }}</span>
+                    <span class="field-dots"></span>
+                    <span class="field-v">{{ v }}</span>
+                  </div>
+                  {%- endfor -%}
+                </div>
+              </div>
+            </section>
+
+            {%- else -%}
+            {#- 多行数据段：环系统等 -#}
+            <section class="sec">
+              <h4 class="sec-head">
+                <span class="sec-num">{{ num }}</span>
+                <span class="sec-title">{{ sec.Title }}</span>
+                <span class="sec-count">{{ sec.Rows | length }} 行</span>
+              </h4>
+              <div class="sec-body">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        {%- for c in sec.Columns -%}
+                        <th>{{ c }}</th>
+                        {%- endfor -%}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {%- for row in sec.Rows -%}
+                      <tr>
+                        {%- for c in sec.Columns -%}
+                        <td>{{ row[c] }}</td>
+                        {%- endfor -%}
+                      </tr>
+                      {%- endfor -%}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+            {%- endif -%}
+
+            {%- endfor -%}
+          </div>
+          {%- else -%}
+          <p class="obj-empty">该物体暂无更多详细数据。</p>
+          {%- endif -%}
+        </article>
+        {%- endfor -%}
+      </section>
+
+      {#- ---- 小行星列表（带搜索框） ---- -#}
+      <section id="sec-minor">
+        <header class="section-head reveal">
+          <h2 class="block-title">{{ LOC("小行星列表") }}</h2>
+          <p class="block-desc">收录本系统的彗星与小行星记录。可按名称或类型筛选。</p>
+        </header>
+
+        <div class="obj-card reveal">
+          {%- if total_minor > 0 -%}
+          <div class="minor-toolbar">
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input type="search" id="minorSearch" placeholder="搜索小行星 / 彗星名称或类型…" aria-label="搜索小行星列表">
+            </div>
+            <div class="minor-count">显示 <span id="minorShown">{{ total_minor }}</span> / {{ total_minor }} 条</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="minorTable">
+              <thead>
+                <tr>
+                  {%- for c in MinorObjects.Columns -%}
+                  <th>{{ c }}</th>
+                  {%- endfor -%}
+                </tr>
+              </thead>
+              <tbody>
+                {%- for row in MinorObjects.Rows -%}
+                {%- set ns = namespace(s="") -%}
+                {%- for c in MinorObjects.Columns -%}
+                {%- set ns.s = ns.s ~ " " ~ row[c] -%}
+                {%- endfor -%}
+                <tr data-search="{{ ns.s | lower }}">
+                  {%- for c in MinorObjects.Columns -%}
+                  <td>{{ row[c] }}</td>
+                  {%- endfor -%}
+                </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          {%- else -%}
+          <p class="minor-empty">本系统未收录小行星 / 彗星记录。</p>
+          {%- endif -%}
+        </div>
+      </section>
+
+    </div>
+
+    {#- ---- 纯黑硬切页脚 ---- -#}
+    <footer class="ink-footer">
+      <div class="footer-inner">
+        <div>
+          <div class="footer-mark">{{ Title }}</div>
+          <p class="footer-tag">行星系统档案 · 暖纸半调排版，由 InfoGen 生成。</p>
+        </div>
+        <nav class="footer-nav">
+          <div class="footer-col">
+            <h4>导览</h4>
+            <a href="#top">封面</a>
+            <a href="#sec-system">{{ LOC("行星系统信息") }}</a>
+            <a href="#sec-objects">{{ LOC("物体列表") }}</a>
+            <a href="#sec-minor">{{ LOC("小行星列表") }}</a>
+          </div>
+          <div class="footer-col">
+            <h4>数据</h4>
+            <span>物体 {{ Objects | length }} 项</span>
+            <span>小天体 {{ total_minor }} 项</span>
+            <span>层级深度 {{ Objects | map(attribute="Depth") | max - base_depth if Objects else 0 }}</span>
+          </div>
+          <div class="footer-col">
+            <h4>模板</h4>
+            <span>MiMo Warm Halftone</span>
+            <span>暖纸半调 · 单文件 HTML</span>
+          </div>
+        </nav>
+      </div>
+      <div class="footer-base">{{ Title }} · SYSTEM DOSSIER · INFOGEN</div>
+    </footer>
+
+  </main>
+</div>
+
+{% include "MiMo-Halftone/partials/script.html" %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+{# 成分图表宏：大气成分 / 海洋成分共用（环形图 + 图例条） #}
+{% macro composition_chart(title, raw) %}
+{%- set palette = ["#FF6500", "#151C13", "#7D7146", "#D68E66", "#A8987A", "#8A7B5C", "#C4B392", "#B5A184"] -%}
+{%- set ns = namespace(items=[]) -%}
+{%- for line in raw.split("\n") -%}
+  {%- set s = line.strip() -%}
+  {%- if s -%}
+    {%- set seg = s.split("% ", 1) -%}
+    {%- if seg | length == 2 -%}
+      {%- set ns.items = ns.items + [{"name": seg[1], "value": seg[0] | float}] -%}
+    {%- else -%}
+      {%- set ns.items = ns.items + [{"name": s, "value": 0.0}] -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- set total = ns.items | sum(attribute="value") -%}
+{%- if ns.items and total > 0 -%}
+{%- set acc = namespace(v=0) -%}
+{%- set stops = namespace(list=[]) -%}
+{%- for it in ns.items -%}
+  {%- set start = acc.v -%}
+  {%- set acc.v = acc.v + it.value / total * 100 -%}
+  {%- set stops.list = stops.list + ["%s %.4f%% %.4f%%" | format(palette[loop.index0 % (palette | length)], start, acc.v)] -%}
+{%- endfor -%}
+<figure class="chart">
+  <div class="chart-grid">
+    <div class="donut" style="background: conic-gradient({{ stops.list | join(', ') }});">
+      <div class="donut-hole">
+        <div>
+          <div class="hole-label">构成</div>
+          <div class="hole-value">{{ ns.items | length }} 项</div>
+        </div>
+      </div>
+    </div>
+    <ul class="chart-legend">
+      {%- for it in ns.items -%}
+      {%- set pct = it.value / total * 100 -%}
+      <li>
+        <span class="swatch" style="background: {{ palette[loop.index0 % (palette | length)] }};"></span>
+        <span class="legend-name" title="{{ it.name }}">{{ it.name }}</span>
+        <span class="legend-bar"><span style="width: {{ '%.2f' | format(pct) }}%; background: {{ palette[loop.index0 % (palette | length)] }};"></span></span>
+        <span class="legend-val">{{ '%.4g' | format(pct) }}%</span>
+      </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  <figcaption class="chart-cap">{{ title }}构成 · 按体积占比</figcaption>
+</figure>
+{%- endif -%}
+{% endmacro %}
