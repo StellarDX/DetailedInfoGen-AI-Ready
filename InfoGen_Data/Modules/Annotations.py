@@ -134,7 +134,10 @@ def AddAnnotations(Namespace:str, ResourceType:str, ID:str, UpdateList:DataFrame
         .where(Tbl.c.rsrc_id == QueryName)
     ).compile(dialect = CurrentSQLVariation(), compile_kwargs = {"literal_binds": True}))
     PrimaryKeys = ["key_prefix", "key_name"]
-    UpdateListWithIndex = UpdateList
+    UpdateListWithIndex = UpdateList.dropna(subset = ["value"])
+    if len(UpdateListWithIndex) == 0:
+        print("没有更新任何数据")
+        return
     ExistingAnnotations = ReadSQLToDataFrame(ExistingAnnotationsQuery, Connection)
     Intersection = UpdateListWithIndex.merge(ExistingAnnotations[PrimaryKeys], on = PrimaryKeys, how = "inner")
     Difference = (UpdateListWithIndex.merge(ExistingAnnotations[PrimaryKeys], on = PrimaryKeys, how = "left", indicator = True)
