@@ -437,6 +437,7 @@ MCP客户端配置示例：
 | [InfoGen-ZCode](./InfoGen_Data/Plug-ins/ZCode/README.md) | ZCode | 插件市场包（Agent + 指令） | 安装后在会话中输入`/infogen <任务>` | `infogen-zcode` / `26H2` |
 | [InfoGen-WorkBuddy](./InfoGen_Data/Plug-ins/WorkBuddy/README.md) | WorkBuddy（CodeBuddy） | 专家包（Agent型） | 安装后显式声明「启用 InfoGen-WorkBuddy」 | `infogen-workbuddy` / `26H2` |
 | [InfoGen-Qoder](./InfoGen_Data/Plug-ins/Qoder/README.md) | Qoder | 插件 | 安装后在会话中输入`/infogen <任务>` | `infogen-qoder` / `26H2` |
+| [InfoGen-MiniMax](./InfoGen_Data/Plug-ins/MiniMax-Code/README.md) | MiniMax Code | 插件 | 安装后使用插件开始对话 | `infogen-minimax` / `26H2` |
 
 所有插件都采用**手动导入**。插件目录会随`cmake --install`一起安装到`<安装前缀>/InfoGen_Data/Plug-ins/`，导入时填源码树或安装前缀下的绝对路径均可。
 

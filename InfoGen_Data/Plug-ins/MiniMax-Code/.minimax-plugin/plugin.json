@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "name": "infogen-minimax",
+  "displayName": "InfoGen-MiniMax",
+  "version": "26.2.0",
+  "description": "加入了AI的SpaceEngine详细信息生成器，适配0.99x，可向下兼容0.980。 / New SpaceEngine Detailed Information Generator with AI",
+  "author": "StellarDX",
+  "icon": "icon.png",
+  "darkIcon": "icon-dark.png",
+  "category": "Science & Healthcare",
+  "exampleQueries": [
+    "使用 InfoGen 助手，查询 RS-1234 系统里有哪些行星，并为其中最像地球的那颗生成文明设定",
+    "用 infogen-minimax:infogen 为 Kepler-1512 的行星写一份矿产资源设定"
+  ],
+  "apps": [],
+  "mcpServers": [],
+  "skills": [],
+  "agents": ["agents/infogen.md"],
+  "hooks": ["hooks/hooks.json"]
+}
